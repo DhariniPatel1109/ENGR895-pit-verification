@@ -1,0 +1,5 @@
+intel_8253_datasheet.pdf
+Source: Intel 1981 Peripheral Design Handbook, PDF pages 317-327 (8253/8253-5 Programmable Interval Timer)
+URL: http://www.bitsavers.org/components/intel/_dataBooks/1981_Intel_Peripheral_Design_Handbook.pdf
+Retrieved: 2026-10-04. Pages extracted unmodified (scan with OCR layer; OCR text is imperfect, use the page image).
+Note: the 8254 datasheet follows in the handbook; it is a superset (read-back command etc.) and is NOT the spec.
