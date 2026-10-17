@@ -1,0 +1,6 @@
+Vendored from https://github.com/kitune-san/KF8253
+Commit: 1b4dca3936c6ba74181f609ae09a47617e8a9994 (2023-03-12, "Deleted 8253 RL register and word pointer rewrite conditions.")
+Retrieved: 2026-10-04
+License: MIT (see LICENSE)
+Layout: HDL/* -> dut/, TESTBENCH/* -> dut/original_tb/, DOC/* -> dut/doc/ (reference only; not the spec)
+Files are unmodified. Do not edit anything in this directory.
