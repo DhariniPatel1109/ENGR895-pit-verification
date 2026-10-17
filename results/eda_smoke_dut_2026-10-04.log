@@ -1,0 +1,31 @@
+# EDA Playground smoke run: vendored KF8253 RTL + author's original testbench (no self-checking)
+# Sources: kitune-san/KF8253 @ 1b4dca3936c6ba74181f609ae09a47617e8a9994, unmodified
+# Panes: testbench.sv = TESTBENCH/KF8253_tb.sv
+#        design.sv    = KF8253_Control_Logic.sv + KF8253_Counter.sv + KF8253.sv (concatenated)
+#        KF8253_Definitions.svh as a separate file tab
+# Simulator: Synopsys VCS X-2025.06-SP1, default EDA Playground options
+[2026-10-04 23:47:10 UTC] vcs -full64 -licqueue '-timescale=1ns/1ns' '+vcs+flush+all' '+warn=all' '-sverilog' design.sv testbench.sv && ./simv +vcs+lic+wait
+Parsing design file 'design.sv'
+Parsing included file 'KF8253_Definitions.svh'.
+Back to file 'design.sv'.
+Parsing included file 'KF8253_Definitions.svh'.
+Back to file 'design.sv'.
+Parsing design file 'testbench.sv'
+Top Level Modules:
+KF8253_tm
+TimeScale is 1 ns / 10 ps
+CPU time: .954 seconds to compile + .887 seconds to elab + .431 seconds to link
+***** TEST MODE0 ***** at 2
+***** TEST MODE1 ***** at 73
+***** TEST MODE2 ***** at 134
+***** TEST MODE3 ***** at 218
+***** TEST MODE4 ***** at 270
+***** TEST MODE5 ***** at 313
+***** TEST RL ***** at 375
+***** TEST BCD ***** at 595
+***** TEST OTHER ***** at 719
+$finish called from file "testbench.sv", line 560.
+$finish at simulation time 1616000
+Time: 16160000 ps
+CPU Time: 0.570 seconds; Data structure size: 0.0Mb
+Done
