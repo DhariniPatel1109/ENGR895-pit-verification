@@ -1,0 +1,13 @@
+# Defect probe run: defect_probe_2026-11-01.sv against vendored KF8253 RTL
+# Simulator: Verilator 5.020 (WSL Ubuntu), --binary --timing. Not yet repeated on VCS.
+[D1] mode0 N=3, 12 CLKs: readback=0000 out=1 (datasheet: keeps decrementing, nonzero FFF8)
+[D2-ctl] mode3 N=4 free run out: 1(4) 1(2) 0(4) 0(2) 1(4) 1(2) 0(4) 0(2) 1(4) 1(2)
+[D2] gate low at count=2 out=1
+[D2] after gate rise, out(count) per CLK: 0(4) 0(2) 1(4) 1(2) 0(4) 0(2)  (datasheet: reload, OUT stays high for N/2=2 CLKs)
+[D2-ctl2] gate low at count=4, after rise out(count): 1(4) 1(2) 0(4) 0(2) 1(4) 1(2)
+[D3-ctl] write with CLK low: count before=0 after rise+fall=3
+[D3] write with CLK high: count before=0 after fall only=3 (datasheet needs rise then fall, so expect not loaded)
+[D4-ctl] pulse spanning CLK fall: out=0 count=2 (triggered if out=0)
+[D4] 160ns pulse around CLK rise (tGW=150,tGS=100,tGH=50 met): out=1 count=0 (datasheet: triggered, out=0)
+[D5-ctl] mode1 gate held high, CLK ran first: out=1 count=0
+[D5] mode1 gate held high, no CLK before load: out=0 count=1 (datasheet: no rising edge, out=1)
