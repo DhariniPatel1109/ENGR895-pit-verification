@@ -6,13 +6,15 @@
 class bus_monitor;
     virtual pit_if      vif;
     mailbox #(bus_txn)  out_mbx;
+    mailbox #(bus_txn)  sb_mbx;
 
     bit [1:0]   rl_q     [4];   // indexed by SC, so SC=11 needs no special case
     bit         msb_next [4];
 
-    function new(virtual pit_if vif, mailbox #(bus_txn) out_mbx);
+    function new(virtual pit_if vif, mailbox #(bus_txn) out_mbx, mailbox #(bus_txn) sb_mbx);
         this.vif     = vif;
         this.out_mbx = out_mbx;
+        this.sb_mbx  = sb_mbx;
         clear_state();
     endfunction
 
@@ -109,5 +111,6 @@ class bus_monitor;
     function void publish(bus_txn t);
         $display("[MON] %0t %s", $time, t.convert2string());
         void'(out_mbx.try_put(t));
+        void'(sb_mbx.try_put(t));
     endfunction
 endclass

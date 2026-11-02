@@ -2,10 +2,12 @@
 
 `include "pit_if.sv"
 `include "pit_pkg.sv"
+`include "pit_assertions.sv"
 
 //
 // tb_top
-// Plusargs: +TEST=<name> (default t_bus_decode), +SEED=<n> (default 1).
+// Plusargs: +TEST=<name> (default t_smoke), +SEED=<n> (default 1),
+// +BREAK_MODEL to add 1 to every model load and prove the scoreboard fires.
 //
 module tb_top;
     import pit_pkg::*;
@@ -35,32 +37,15 @@ module tb_top;
         .counter_2_out      (pif.cnt_out[2])
     );
 
-    // Free-running counter clocks and gates held high, until cnt_driver replaces these.
-    // Dividers of 4, 6 and 8 meet plan constraint C1; rising-edge updates meet C6.
-    int div [3] = '{0, 0, 0};
-
-    initial begin
-        pif.cnt_clk  = 3'b000;
-        pif.cnt_gate = 3'b111;
-    end
-
-    always @(posedge clock)
-        for (int i = 0; i < 3; i++)
-            if (div[i] == i + 1) begin
-                div[i]         <= 0;
-                pif.cnt_clk[i] <= ~pif.cnt_clk[i];
-            end
-            else
-                div[i] <= div[i] + 1;
-
     initial begin
         string          test_name;
         int             seed;
         pit_test        test;
         t_bus_decode    bus_decode;
+        t_smoke         smoke;
 
         if (!$value$plusargs("TEST=%s", test_name))
-            test_name = "t_bus_decode";
+            test_name = "t_smoke";
         if (!$value$plusargs("SEED=%d", seed))
             seed = 1;
         process::self().srandom(seed);
@@ -71,7 +56,10 @@ module tb_top;
                 bus_decode = new(pif);
                 test = bus_decode;
             end
-            default: $fatal(1, "[TEST] unknown test %s", test_name);
+            default: begin
+                smoke = new(pif, test_name);
+                test = smoke;
+            end
         endcase
 
         test.run();
@@ -79,7 +67,7 @@ module tb_top;
     end
 
     initial begin
-        #100us;
+        #1ms;
         $fatal(1, "[TEST] FAIL timeout");
     end
 endmodule

@@ -22,18 +22,18 @@ interface pit_if (input logic clock);
     logic   [7:0]   data_out;
 
     // Counter I/O, indexed by counter number
-    logic   [2:0]   cnt_clk;
-    logic   [2:0]   cnt_gate;
+    logic   [2:0]   cnt_clk  = 3'b000;
+    logic   [2:0]   cnt_gate = 3'b111;
     logic   [2:0]   cnt_out;
 
     clocking drv_cb @(posedge clock);
         default input #1step output #1;
-        output reset, cs_n, rd_n, wr_n, addr, data_in;
+        output reset, cs_n, rd_n, wr_n, addr, data_in, cnt_clk, cnt_gate;
     endclocking
 
     clocking mon_cb @(posedge clock);
         default input #1step;
-        input reset, cs_n, rd_n, wr_n, addr, data_in, data_out;
+        input reset, cs_n, rd_n, wr_n, addr, data_in, data_out, cnt_clk, cnt_out;
     endclocking
 
 endinterface
