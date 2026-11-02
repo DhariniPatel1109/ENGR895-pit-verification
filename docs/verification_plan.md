@@ -44,7 +44,8 @@ A deliberate violation is a directed test, not random stimulus.
 
 ## 4. Requirements
 
-Status of every check is **planned** until its component exists.
+Status of every check is **planned** until its component exists. Exception: `t_bus_decode`
+passes on VCS at seed 1 (`results/eda_t_bus_decode_2026-11-01.log`).
 Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 
 ### Bus interface

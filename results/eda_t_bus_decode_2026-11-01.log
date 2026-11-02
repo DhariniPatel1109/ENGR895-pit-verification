@@ -1,0 +1,51 @@
+# EDA Playground run: t_bus_decode, seed 1. Bus agent self-check against the vendored KF8253.
+# Panes: see files.txt. Header banner and link steps trimmed.
+# Simulator: Synopsys VCS X-2025.06-SP1
+[2026-11-02 01:34:34 UTC] vcs -full64 -licqueue '-timescale=1ns/1ns' '+vcs+flush+all' '+warn=all' '-sverilog' design.sv testbench.sv  && ./simv +vcs+lic+wait
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+CPU time: .849 seconds to compile + .610 seconds to elab + .298 seconds to link
+[TEST] t_bus_decode seed=1
+[DRV] 55000 reset done
+[DRV] 65000 CTRL_WORD cnt=0 addr=3 data=30
+[MON] 125000 CTRL_WORD cnt=0 addr=3 data=30
+[DRV] 165000 CTRL_WORD cnt=1 addr=3 data=50
+[MON] 215000 CTRL_WORD cnt=1 addr=3 data=50
+[DRV] 255000 CTRL_WORD cnt=2 addr=3 data=a0
+[MON] 295000 CTRL_WORD cnt=2 addr=3 data=a0
+[DRV] 315000 LOAD_LSB cnt=0 addr=0 data=34
+[MON] 365000 LOAD_LSB cnt=0 addr=0 data=34
+[DRV] 415000 LOAD_MSB cnt=0 addr=0 data=12
+[MON] 455000 LOAD_MSB cnt=0 addr=0 data=12
+[DRV] 475000 LOAD_LSB cnt=1 addr=1 data=80
+[MON] 525000 LOAD_LSB cnt=1 addr=1 data=80
+[DRV] 575000 LOAD_MSB cnt=2 addr=2 data=78
+[MON] 615000 LOAD_MSB cnt=2 addr=2 data=78
+[DRV] 635000 LATCH cnt=0 addr=3 data=0c
+[MON] 695000 LATCH cnt=0 addr=3 data=0c
+[DRV] 745000 READ cnt=0 addr=0 data=b4
+[MON] 805000 READ cnt=0 addr=0 data=2f
+[DRV] 825000 READ cnt=0 addr=0 data=14
+[MON] 885000 READ cnt=0 addr=0 data=12
+[TEST] ok counter 0 = 122f
+[DRV] 905000 LATCH cnt=1 addr=3 data=40
+[MON] 965000 LATCH cnt=1 addr=3 data=40
+[DRV] 985000 READ cnt=1 addr=1 data=76
+[MON] 1045000 READ cnt=1 addr=1 data=79
+[TEST] ok counter 1 = 79
+[DRV] 1095000 LATCH cnt=2 addr=3 data=87
+[MON] 1135000 LATCH cnt=2 addr=3 data=87
+[DRV] 1155000 READ cnt=2 addr=2 data=71
+[MON] 1215000 READ cnt=2 addr=2 data=77
+[TEST] ok counter 2 MSB = 77
+[DRV] 1255000 LATCH cnt=0 addr=3 data=0c
+[MON] 1295000 LATCH cnt=0 addr=3 data=0c
+[DRV] 1335000 READ cnt=0 addr=0 data=ad
+[MON] 1395000 READ cnt=0 addr=0 data=20
+[DRV] 1415000 READ cnt=0 addr=0 data=cb
+[MON] 1455000 READ cnt=0 addr=0 data=12
+[TEST] ok counter 0 again = 1220
+[TEST] PASS
+$finish called from file "testbench.sv", line 80.
+$finish at simulation time              1455000
