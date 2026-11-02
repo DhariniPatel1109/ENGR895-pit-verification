@@ -17,5 +17,11 @@ tb/pit_pkg.sv
 tb/bus_txn.svh
 tb/bus_driver.svh
 tb/bus_monitor.svh
+tb/cnt_driver.svh
+tb/out_monitor.svh
+tb/model/pit_counter_model.svh
+tb/scoreboard.svh
 tb/pit_env.svh
 tb/tests/t_bus_decode.svh
+tb/tests/t_smoke.svh
+tb/sva/pit_assertions.sv

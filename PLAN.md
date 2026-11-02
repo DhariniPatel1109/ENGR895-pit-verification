@@ -48,7 +48,7 @@ testbench's effectiveness with a bug-injection study.
 | Sequences | `tb/seq/` | directed (program mode M, load N) and constrained-random |
 | Driver | `bus_driver`, `cnt_driver` | bus_txn → pins; gate/clock patterns → pins |
 | Monitors | `bus_monitor`, `out_monitor` | reconstruct bus transactions; sample each OUT every counter clock and emit edge events |
-| Reference model | `tb/model/pit_counter_model.sv` | predicts OUT waveform and readback per datasheet |
+| Reference model | `tb/model/pit_counter_model.svh` | predicts OUT waveform and readback per datasheet |
 | Scoreboard | `scoreboard` | OUT events vs model; read data vs model |
 | Coverage | `tb/cov/pit_cov.sv` | covergroups below |
 | Assertions | `tb/sva/pit_assertions.sv` | SVA module `bind`-ed to KF8253; RTL untouched |

@@ -1,28 +1,54 @@
 //
 // pit_env
-// Owns the bus agent. The scoreboard and counter agents attach here in later milestones.
+// Owns the bus agent, the counter clock driver, OUT monitor and scoreboard.
 //
 class pit_env;
-    mailbox #(bus_txn)  drv_mbx;
-    mailbox #(bus_txn)  mon_mbx;
-    bus_driver          drv;
-    bus_monitor         mon;
+    virtual pit_if          vif;
+    mailbox #(bus_txn)      drv_mbx;
+    mailbox #(bus_txn)      mon_mbx;
+    mailbox #(bus_txn)      sb_bus_mbx;
+    mailbox #(cnt_evt_t)    sb_cnt_mbx;
+    bus_driver              drv;
+    bus_monitor             mon;
+    cnt_driver              clk;
+    out_monitor             omon;
+    pit_scoreboard          sb;
 
     function new(virtual pit_if vif);
-        drv_mbx = new();
-        mon_mbx = new();
-        drv     = new(vif, drv_mbx);
-        mon     = new(vif, mon_mbx);
+        this.vif   = vif;
+        drv_mbx    = new();
+        mon_mbx    = new();
+        sb_bus_mbx = new();
+        sb_cnt_mbx = new();
+        drv        = new(vif, drv_mbx);
+        mon        = new(vif, mon_mbx, sb_bus_mbx);
+        clk        = new(vif);
+        omon       = new(vif, sb_cnt_mbx);
+        sb         = new(vif, sb_cnt_mbx, sb_bus_mbx);
     endfunction
 
     task start();
         fork
             mon.run();
+            omon.run();
+            sb.run();
+            clk.run();
         join_none
         drv.reset();
         fork
             drv.run();
         join_none
+    endtask
+
+    // Resets the DUT and the models between scenarios. Counter clocks must be stopped.
+    task restart();
+        drv.reset();
+        sb.reset();
+    endtask
+
+    // Lets the last monitor samples reach the scoreboard.
+    task settle();
+        repeat (4) @(vif.drv_cb);
     endtask
 endclass
 
@@ -44,6 +70,11 @@ virtual class pit_test;
     task run();
         env.start();
         body();
+        env.settle();
+        env.sb.report();
+        if (env.sb.enabled && env.sb.checks == 0)
+            fail("scoreboard made no checks");
+        errors += env.sb.mismatches;
         if (errors == 0)
             $display("[TEST] PASS");
         else
@@ -86,6 +117,17 @@ virtual class pit_test;
         bus_txn seen;
         if (!t.randomize() with { kind == READ; sel == c; })
             $fatal(1, "[TEST] read randomize failed");
+        transfer(t, seen);
+        value = seen.data;
+    endtask
+
+    // R3: reaches the control address on purpose, so the legal-select constraint comes off.
+    task read_control(output bit [7:0] value);
+        bus_txn t = new();
+        bus_txn seen;
+        t.c_sel_legal.constraint_mode(0);
+        if (!t.randomize() with { kind == READ; sel == 2'b11; })
+            $fatal(1, "[TEST] read_control randomize failed");
         transfer(t, seen);
         value = seen.data;
     endtask
