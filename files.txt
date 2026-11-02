@@ -1,0 +1,20 @@
+# EDA Playground setup. EDA compiles design.sv and testbench.sv; everything else is a tab
+# reached by `include. All tabs sit in one flat folder, so use the base names below.
+
+# design.sv: paste these three, in this order, one after another
+dut/KF8253_Control_Logic.sv
+dut/KF8253_Counter.sv
+dut/KF8253.sv
+
+# testbench.sv: paste this file
+tb/tb_top.sv
+
+# Add one tab per file, named as the base name
+dut/KF8253_Definitions.svh
+tb/pit_if.sv
+tb/pit_pkg.sv
+tb/bus_txn.svh
+tb/bus_driver.svh
+tb/bus_monitor.svh
+tb/pit_env.svh
+tb/tests/t_bus_decode.svh

@@ -29,8 +29,9 @@ because it decides whether a legal input is seen at all.
 
 ## 3. Environment constraints
 
-These rules keep stimulus legal for the synchronous RTL. Each one is enforced by a `rand`
-constraint in `bus_txn` or `cnt_stim`. A deliberate violation is a directed test, not random stimulus.
+These rules keep stimulus legal for the synchronous RTL. They are enforced by `rand`
+constraints in `bus_txn` or `cnt_stim`, or by how `tb_top` and `cnt_driver` generate clocks.
+A deliberate violation is a directed test, not random stimulus.
 
 | ID | Constraint | Why |
 |---|---|---|
@@ -39,6 +40,7 @@ constraint in `bus_txn` or `cnt_stim`. A deliberate violation is a directed test
 | C3 | `rd_n` and `wr_n` are never low together | Combination absent from the truth table, p. 1-308 (A-008) |
 | C4 | Two-byte reads finish before the next count write to that counter | Required by p. 1-313 and p. 1-314 |
 | C5 | Reset is applied before the first control word | The 8253 has no reset pin; the DUT adds one (A-001) |
+| C6 | Counter CLK and gate change on the `clock` rising edge | Keeps them half a cycle from the falling edge where the RTL samples (A-009) |
 
 ## 4. Requirements
 
