@@ -6,8 +6,11 @@
 
 //
 // tb_top
-// Plusargs: +TEST=<name> (default t_smoke), +SEED=<n> (default 1),
+// Plusargs: +TEST=<name> (default t_smoke), +SEED=<n> (default 1), +ITERS=<n> for t_random,
 // +BREAK_MODEL to add 1 to every model load and prove the scoreboard fires.
+//
+// Tests: t_smoke and its scenarios (t_mode0 ...), t_bus_decode, t_random, t_directed and
+// its scenarios (see tests/t_directed.svh).
 //
 module tb_top;
     import pit_pkg::*;
@@ -43,6 +46,8 @@ module tb_top;
         pit_test        test;
         t_bus_decode    bus_decode;
         t_smoke         smoke;
+        t_directed      directed;
+        t_random        rnd;
 
         if (!$value$plusargs("TEST=%s", test_name))
             test_name = "t_smoke";
@@ -51,23 +56,30 @@ module tb_top;
         process::self().srandom(seed);
         $display("[TEST] %s seed=%0d", test_name, seed);
 
-        case (test_name)
-            "t_bus_decode": begin
-                bus_decode = new(pif);
-                test = bus_decode;
-            end
-            default: begin
-                smoke = new(pif, test_name);
-                test = smoke;
-            end
-        endcase
+        if (test_name == "t_bus_decode") begin
+            bus_decode = new(pif);
+            test = bus_decode;
+        end
+        else if (test_name == "t_random") begin
+            rnd = new(pif);
+            test = rnd;
+        end
+        else if (t_directed::knows(test_name)) begin
+            directed = new(pif, test_name);
+            test = directed;
+        end
+        else begin
+            smoke = new(pif, test_name);
+            test = smoke;
+        end
 
         test.run();
         $finish;
     end
 
+    // t_count_max runs 75,000 counter clocks, about 3 ms; everything else is far shorter.
     initial begin
-        #1ms;
+        #20ms;
         $fatal(1, "[TEST] FAIL timeout");
     end
 endmodule

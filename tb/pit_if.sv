@@ -33,7 +33,7 @@ interface pit_if (input logic clock);
 
     clocking mon_cb @(posedge clock);
         default input #1step;
-        input reset, cs_n, rd_n, wr_n, addr, data_in, data_out, cnt_clk, cnt_out;
+        input reset, cs_n, rd_n, wr_n, addr, data_in, data_out, cnt_clk, cnt_gate, cnt_out;
     endclocking
 
 endinterface

@@ -41,19 +41,6 @@ class t_smoke extends pit_test;
         endcase
     endtask
 
-    task load16(bit [1:0] c, bit [15:0] value);
-        load(LOAD_LSB, c, value[7:0]);
-        load(LOAD_MSB, c, value[15:8]);
-    endtask
-
-    task read16(bit [1:0] c);
-        bit [7:0]   lo;
-        bit [7:0]   hi;
-        read(c, lo);
-        read(c, hi);
-        $display("[TEST] cnt=%0d read %02h%02h", c, hi, lo);
-    endtask
-
     // R18, and R3 through a read at the control address
     task t_mode0();
         bit [7:0]   value;
@@ -101,6 +88,7 @@ class t_smoke extends pit_test;
     // R14, R35, R36: each RL setting, read back through a stopped CLK
     task t_load_rl();
         bit [7:0]   value;
+        bit [15:0]  v16;
 
         $display("[TEST] --- t_load_rl");
         ctrl_word(0, RL_LSB,  3'b000, 1'b0);
@@ -113,11 +101,13 @@ class t_smoke extends pit_test;
 
         read(0, value);
         read(1, value);
-        read16(2);
+        read16(2, v16);
     endtask
 
     // R37, R39: the latched value holds while the counter moves on
     task t_latch();
+        bit [15:0]  v;
+
         $display("[TEST] --- t_latch");
         ctrl_word(0, RL_BOTH, 3'b000, 1'b0);
         ctrl_word(1, RL_BOTH, 3'b010, 1'b0);
@@ -129,9 +119,9 @@ class t_smoke extends pit_test;
         latch(1);
         env.clk.tick(3'b011, 6);
 
-        read16(0);      // latched
-        read16(1);
-        read16(0);      // live again
-        read16(1);
+        read16(0, v);   // latched
+        read16(1, v);
+        read16(0, v);   // live again
+        read16(1, v);
     endtask
 endclass
