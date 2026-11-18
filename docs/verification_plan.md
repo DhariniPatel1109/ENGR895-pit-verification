@@ -30,7 +30,8 @@ because it decides whether a legal input is seen at all.
 ## 3. Environment constraints
 
 These rules keep stimulus legal for the synchronous RTL. They are enforced by `rand`
-constraints in `bus_txn` or `cnt_stim`, or by how `tb_top` and `cnt_driver` generate clocks.
+constraints in `bus_txn` or `count_stim`, or by how `tb_top` and `cnt_driver` generate clocks
+and gates.
 A deliberate violation is a directed test, not random stimulus.
 
 | ID | Constraint | Why |
@@ -41,11 +42,15 @@ A deliberate violation is a directed test, not random stimulus.
 | C4 | Two-byte reads finish before the next count write to that counter | Required by p. 1-313 and p. 1-314 |
 | C5 | Reset is applied before the first control word | The 8253 has no reset pin; the DUT adds one (A-001) |
 | C6 | Counter CLK and gate change on the `clock` rising edge | Keeps them half a cycle from the falling edge where the RTL samples (A-009) |
+| C7 | A gate changes only while its CLK is low, and each gate level is held across at least one CLK rise | The datasheet samples the gate at the CLK rise (tGS, tGH, p. 1-316) and the RTL acts at the CLK fall; this makes both see the same level. Deliberate violations are the D-004 test |
 
 ## 4. Requirements
 
-Status of every check is **planned** until its component exists. Exception: `t_bus_decode`
-passes on VCS at seed 1 (`results/eda_t_bus_decode_2026-11-01.log`).
+Every check named below now exists in `tb/`. `t_bus_decode` passes on VCS at seed 1
+(`results/eda_t_bus_decode_2026-11-01.log`); the rest are awaiting their first VCS run.
+The model and every assertion were cross-checked against the DUT on Verilator at pin level
+(about 260,000 OUT checks over 6 random seeds, no mismatch, no assertion failure, and each
+assertion shown to trigger when its consequent is inverted).
 Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 
 ### Bus interface
@@ -63,8 +68,8 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 
 | ID | Requirement | Source | Checked by |
 |---|---|---|---|
-| R7 | SC selects counter 0, 1 or 2; the other counters are unchanged | p. 1-310 | `t_ctrl_independent`, `cp_ctrl_sc` |
-| R8 | SC=11 is illegal and has no effect | p. 1-310 | `a_ctrl_illegal_sc_noeffect`, `cp_ctrl_sc.illegal` |
+| R7 | SC selects counter 0, 1 or 2; the other counters are unchanged | p. 1-310 | `a_ctrl_own_write_only`, `t_ctrl_independent`, `cp_ctrl_sc` |
+| R8 | SC=11 is illegal and has no effect | p. 1-310 | `a_ctrl_illegal_sc_noeffect`, `t_ctrl_illegal`, `cp_ctrl_sc.illegal` |
 | R9 | RL selects latch, MSB only, LSB only, or LSB then MSB | p. 1-310 | `cx_mode_bcd_rl` |
 | R10 | M selects the mode; M2 is a don't-care for modes 2 and 3 | p. 1-310 | `cp_ctrl_mode` (bins for 010, 110, 011, 111), scoreboard OUT check |
 | R11 | BCD selects 16-bit binary or 4-decade BCD counting | p. 1-310 | `cx_mode_bcd_rl` |
@@ -92,8 +97,8 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 | R23 | Mode 2: OUT low for exactly one CLK; period equals N | p. 1-311 | `a_m2_low_one_clk`, scoreboard, `t_mode2` |
 | R24 | Mode 2: reload does not affect the present period; next period uses the new value | p. 1-311 | `t_mode2_reload`, `cp_load_timing` |
 | R25 | Mode 2: gate low forces OUT high at once; gate rising restarts from the initial count | p. 1-311 | `a_m2_gate_low_out_high`, `t_mode2_gate` |
-| R26 | Mode 3 even N: OUT high N/2, low N/2 | p. 1-311 | `a_m3_duration`, scoreboard, `t_mode3`, `cp_count_class.even` |
-| R27 | Mode 3 odd N: OUT high (N+1)/2, low (N−1)/2 | p. 1-311 | `a_m3_duration`, scoreboard, `cp_count_class.odd` |
+| R26 | Mode 3 even N: OUT high N/2, low N/2 | p. 1-311 | `a_m3_duration`, scoreboard, `t_mode3`, `cp_count_parity.even` |
+| R27 | Mode 3 odd N: OUT high (N+1)/2, low (N−1)/2 | p. 1-311 | `a_m3_duration`, scoreboard, `cp_count_parity.odd` |
 | R28 | Mode 3: gate low stops counting and forces OUT high; gate rising initiates a full count (D-002) | p. 1-311 Fig. 6 | `t_mode3_gate`, `cp_gate_vs_count` |
 | R29 | Mode 4: OUT high after mode set, low for one CLK at terminal count, then high | p. 1-311 | `a_m4_strobe_one_clk`, scoreboard, `t_mode4` |
 | R30 | Mode 4: reloading restarts counting from the new number; gate low inhibits counting | p. 1-311 | `t_mode4_reload`, `cp_gate_event` |
@@ -112,7 +117,7 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 | ID | Requirement | Source | Checked by |
 |---|---|---|---|
 | R35 | First read returns LSB, second returns MSB, when two bytes are programmed | p. 1-314 | `t_read_order`, scoreboard read check |
-| R36 | Simple read returns the count when counting is inhibited | p. 1-314 | `t_read_inhibited`, `cp_read_kind` |
+| R36 | Simple read returns the count when counting is inhibited | p. 1-314 | `t_read_inhibited`, `cp_read_kind`, `cp_read_when` |
 | R37 | Latch command (RL=00) captures the count without disturbing counting | p. 1-314 | `t_latch`, scoreboard, `cp_read_kind` |
 | R38 | Latch command does not change the mode | p. 1-314 | `a_ctrl_latch_keeps_mode` |
 | R39 | Latched value is held until the programmed read completes | p. 1-314 | `t_latch_hold`, scoreboard read check |
@@ -122,7 +127,7 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 | ID | Requirement | Source | Checked by |
 |---|---|---|---|
 | R40 | BCD counting decrements across decades; 0100 goes to 0099 | p. 1-310 | `t_bcd_borrow`, `cp_bcd_borrow` |
-| R41 | Mode 3 even and odd rules hold in BCD | p. 1-310, p. 1-311 | `cx_mode_bcd_rl`, `cp_count_class`, scoreboard |
+| R41 | Mode 3 even and odd rules hold in BCD | p. 1-310, p. 1-311 | `cx_mode_bcd_rl`, `cp_count_parity`, `t_bcd_borrow`, scoreboard |
 
 ### RTL-defined behaviour (no datasheet basis)
 
@@ -137,14 +142,16 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 | `cx_mode_bcd_rl` | Per counter: mode × BCD × RL (LSB, MSB, LSB+MSB) | R9, R11, R14, R41 |
 | `cp_ctrl_sc` | Counters 0, 1, 2; illegal | R7, R8 |
 | `cp_ctrl_mode` | All eight M codes | R10 |
-| `cp_count_class` | zero, 1, 2, small, mid, max; odd; even | R16, R26, R27, R41 |
+| `cp_count_class` | zero (2^16 or 10^4), 1, 2, small (3–15), mid (16–4095), large, max (FFFF or 9999) | R16 |
+| `cp_count_parity` | odd; even | R26, R27, R41 |
 | `cp_gate_event` | Held high, pulsed low, rising edge mid-count, edge at terminal count | R22, R30 |
 | `cx_mode_gate` | Mode × gate event | R32 |
 | `cp_gate_vs_count` | Gate low at each count phase, including the reload boundary | R28 |
-| `cp_gate_pulse_width` | Pulse around CLK rise only; pulse spanning CLK fall | R34 |
+| `cp_gate_pulse_width` | Pulse around CLK rise only; pulse spanning CLK fall; pulse with no CLK edge | R34 |
 | `cp_load_timing` | Before, at, after terminal count; partial LSB reload | R17, R24 |
 | `cp_load_clk_phase` | Write ends with CLK low; write ends with CLK high | R15 |
-| `cp_read_kind` | Latched, unlatched; mid-count; right after terminal count | R36, R37 |
+| `cp_read_kind` | Latched, unlatched | R36, R37 |
+| `cp_read_when` | Before the first load; mid-count; after terminal count | R36, R37 |
 | `cp_bus_addr` | Read and write at each address | R1, R2 |
 | `cp_bus_rewrite` | Back-to-back writes; write N while M counts; control word rewrite mid-count | R20 |
 | `cp_prog_order` | Each order of programming the three counters | R12 |
@@ -157,8 +164,16 @@ Code coverage (line, branch, toggle) is collected on `KF8253_Counter.sv`. Closur
 ## 6. Handling known defects
 
 The reference model follows the datasheet, not the RTL, so confirmed defects will fail in the
-scoreboard. Each such failure stays visible in regressions, tagged with its `D-xxx` ID in the
-log, so it cannot hide a new failure. The RTL is not changed to make a check pass.
+scoreboard. Each defect has one directed test (`t_mode0_after_tc` D-001, `t_mode3_gate` D-002,
+`t_load_clk_phase` D-003, `t_gate_min_pulse` D-004, `t_gate_high_at_start` D-005) whose
+mismatch lines carry the `D-xxx` tag and whose result line reads `KNOWN-FAIL`. Random and
+other directed stimulus stays clear of the defects (C6, C7, CLK priming after reset, mode 3
+gate rule), so a mismatch there is a new finding. The RTL is not changed to make a check pass.
+
+Reads the datasheet leaves undefined are not compared: before the first load, and between a
+count write and the CLK edge that loads it ("any read of the counter prior to that falling
+clock edge may yield invalid data", p. 1-310). Reads after a wrap are compared only in the
+D-001 test.
 
 ## 7. Traceability summary
 

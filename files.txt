@@ -20,8 +20,14 @@ tb/bus_monitor.svh
 tb/cnt_driver.svh
 tb/out_monitor.svh
 tb/model/pit_counter_model.svh
+tb/pit_cov.svh
 tb/scoreboard.svh
 tb/pit_env.svh
 tb/tests/t_bus_decode.svh
 tb/tests/t_smoke.svh
+tb/tests/t_directed.svh
+tb/tests/t_random.svh
 tb/sva/pit_assertions.sv
+
+# Regression: tick "Use run.bash" and paste this into the run.bash box
+run.bash
