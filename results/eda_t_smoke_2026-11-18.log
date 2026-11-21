@@ -1,0 +1,316 @@
+Version X-2025.06-SP1_Full64 -- Wed Nov 18 03:06:12 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'design.sv'
+Parsing design file 'testbench.sv'
+Parsing included file 'pit_if.sv'.
+Back to file 'testbench.sv'.
+Parsing included file 'pit_pkg.sv'.
+Parsing included file 'bus_txn.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'bus_driver.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'bus_monitor.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'cnt_driver.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'out_monitor.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'pit_counter_model.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'pit_cov.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'scoreboard.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 'pit_env.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 't_bus_decode.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 't_smoke.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 't_directed.svh'.
+Back to file 'pit_pkg.sv'.
+Parsing included file 't_random.svh'.
+Back to file 'pit_pkg.sv'.
+Back to file 'testbench.sv'.
+Parsing included file 'pit_assertions.sv'.
+Back to file 'testbench.sv'.
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+6 modules and 0 UDP read.
+recompiling package vcs_paramclassrepository
+recompiling module KF8253_Counter
+recompiling module KF8253
+recompiling module pit_if
+recompiling package pit_pkg
+recompiling module tb_top
+All of 6 modules done
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv ]; then chmod a-x ../simv; fi
+g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/apps/vcsmx/vcs/X-2025.06-SP1/linux64/lib -L/apps/vcsmx/vcs/X-2025.06-SP1/linux64/lib  -Wl,-rpath-link=./   objs/amcQw_d.o  _286_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -lreader_common /apps/vcsmx/vcs/X-2025.06-SP1/linux64/lib/libBA.a -luclinative /apps/vcsmx/vcs/X-2025.06-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /apps/vcsmx/vcs/X-2025.06-SP1/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv up to date
+CPU time: 1.303 seconds to compile + .588 seconds to elab + .385 seconds to link
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP1_Full64; Runtime version X-2025.06-SP1_Full64;  Nov 18 03:06 2026
+[TEST] t_smoke seed=1
+[DRV] 55000 reset done
+[TEST] --- t_mode0
+[DRV] 255000 CTRL_WORD cnt=0 addr=3 data=10
+[MON] 315000 CTRL_WORD cnt=0 addr=3 data=10
+[DRV] 355000 CTRL_WORD cnt=1 addr=3 data=50
+[MON] 405000 CTRL_WORD cnt=1 addr=3 data=50
+[DRV] 445000 CTRL_WORD cnt=2 addr=3 data=90
+[MON] 485000 CTRL_WORD cnt=2 addr=3 data=90
+[DRV] 505000 LOAD_LSB cnt=0 addr=0 data=05
+[MON] 555000 LOAD_LSB cnt=0 addr=0 data=05
+[DRV] 605000 LOAD_LSB cnt=1 addr=1 data=03
+[MON] 645000 LOAD_LSB cnt=1 addr=1 data=03
+[DRV] 665000 LOAD_LSB cnt=2 addr=2 data=07
+[MON] 715000 LOAD_LSB cnt=2 addr=2 data=07
+[MON] 965000 cnt=0 OUT=1
+[MON] 965000 cnt=1 OUT=1
+[MON] 1365000 cnt=2 OUT=1
+[DRV] 1715000 READ cnt=3 addr=3 data=cf
+[MON] 1755000 READ cnt=3 addr=3 data=00
+[TEST] ok control read = 0
+[DRV] 1815000 reset done
+[TEST] --- t_mode2
+[DRV] 2015000 CTRL_WORD cnt=0 addr=3 data=14
+[MON] 2075000 CTRL_WORD cnt=0 addr=3 data=14
+[MON] 2085000 cnt=0 OUT=1
+[DRV] 2125000 CTRL_WORD cnt=1 addr=3 data=54
+[MON] 2185000 CTRL_WORD cnt=1 addr=3 data=54
+[MON] 2195000 cnt=1 OUT=1
+[DRV] 2205000 CTRL_WORD cnt=2 addr=3 data=9c
+[MON] 2265000 CTRL_WORD cnt=2 addr=3 data=9c
+[MON] 2275000 cnt=2 OUT=1
+[DRV] 2285000 LOAD_LSB cnt=0 addr=0 data=04
+[MON] 2345000 LOAD_LSB cnt=0 addr=0 data=04
+[DRV] 2365000 LOAD_LSB cnt=1 addr=1 data=02
+[MON] 2425000 LOAD_LSB cnt=1 addr=1 data=02
+[DRV] 2475000 LOAD_LSB cnt=2 addr=2 data=07
+[MON] 2515000 LOAD_LSB cnt=2 addr=2 data=07
+[MON] 2645000 cnt=1 OUT=0
+[MON] 2685000 cnt=0 OUT=0
+[MON] 2705000 cnt=1 OUT=1
+[MON] 2725000 cnt=0 OUT=1
+[MON] 2765000 cnt=1 OUT=0
+[MON] 2825000 cnt=1 OUT=1
+[MON] 2845000 cnt=0 OUT=0
+[MON] 2885000 cnt=0 OUT=1
+[MON] 2885000 cnt=1 OUT=0
+[MON] 2945000 cnt=1 OUT=1
+[MON] 3005000 cnt=0 OUT=0
+[MON] 3005000 cnt=1 OUT=0
+[MON] 3045000 cnt=0 OUT=1
+[MON] 3065000 cnt=1 OUT=1
+[MON] 3085000 cnt=2 OUT=0
+[MON] 3125000 cnt=1 OUT=0
+[MON] 3165000 cnt=0 OUT=0
+[MON] 3165000 cnt=2 OUT=1
+[MON] 3185000 cnt=1 OUT=1
+[MON] 3205000 cnt=0 OUT=1
+[MON] 3245000 cnt=1 OUT=0
+[MON] 3305000 cnt=1 OUT=1
+[MON] 3325000 cnt=0 OUT=0
+[MON] 3365000 cnt=1 OUT=0
+[MON] 3425000 cnt=1 OUT=1
+[MON] 3485000 cnt=1 OUT=0
+[MON] 3545000 cnt=1 OUT=1
+[MON] 3605000 cnt=1 OUT=0
+[MON] 3645000 cnt=2 OUT=0
+[MON] 3665000 cnt=1 OUT=1
+[MON] 3725000 cnt=1 OUT=0
+[MON] 3725000 cnt=2 OUT=1
+[DRV] 4155000 LOAD_LSB cnt=0 addr=0 data=03
+[MON] 4215000 LOAD_LSB cnt=0 addr=0 data=03
+[MON] 4265000 cnt=0 OUT=1
+[MON] 4285000 cnt=1 OUT=1
+[MON] 4305000 cnt=2 OUT=0
+[MON] 4345000 cnt=0 OUT=0
+[MON] 4345000 cnt=1 OUT=0
+[MON] 4385000 cnt=0 OUT=1
+[MON] 4385000 cnt=2 OUT=1
+[MON] 4405000 cnt=1 OUT=1
+[MON] 4465000 cnt=0 OUT=0
+[MON] 4465000 cnt=1 OUT=0
+[MON] 4505000 cnt=0 OUT=1
+[MON] 4525000 cnt=1 OUT=1
+[MON] 4585000 cnt=0 OUT=0
+[MON] 4585000 cnt=1 OUT=0
+[MON] 4625000 cnt=0 OUT=1
+[MON] 4645000 cnt=1 OUT=1
+[MON] 4705000 cnt=0 OUT=0
+[MON] 4705000 cnt=1 OUT=0
+[MON] 4765000 cnt=1 OUT=1
+[MON] 4825000 cnt=1 OUT=0
+[MON] 4865000 cnt=2 OUT=0
+[MON] 4885000 cnt=1 OUT=1
+[MON] 4945000 cnt=1 OUT=0
+[MON] 4945000 cnt=2 OUT=1
+[DRV] 5265000 reset done
+[TEST] --- t_mode3
+[DRV] 5465000 CTRL_WORD cnt=0 addr=3 data=16
+[MON] 5505000 CTRL_WORD cnt=0 addr=3 data=16
+[MON] 5515000 cnt=0 OUT=1
+[DRV] 5545000 CTRL_WORD cnt=1 addr=3 data=56
+[MON] 5605000 CTRL_WORD cnt=1 addr=3 data=56
+[MON] 5615000 cnt=1 OUT=1
+[DRV] 5625000 CTRL_WORD cnt=2 addr=3 data=9e
+[MON] 5665000 CTRL_WORD cnt=2 addr=3 data=9e
+[MON] 5675000 cnt=2 OUT=1
+[DRV] 5715000 LOAD_LSB cnt=0 addr=0 data=06
+[MON] 5765000 LOAD_LSB cnt=0 addr=0 data=06
+[DRV] 5805000 LOAD_LSB cnt=1 addr=1 data=05
+[MON] 5855000 LOAD_LSB cnt=1 addr=1 data=05
+[DRV] 5895000 LOAD_LSB cnt=2 addr=2 data=03
+[MON] 5935000 LOAD_LSB cnt=2 addr=2 data=03
+[MON] 6105000 cnt=0 OUT=0
+[MON] 6185000 cnt=1 OUT=0
+[MON] 6185000 cnt=2 OUT=0
+[MON] 6225000 cnt=0 OUT=1
+[MON] 6265000 cnt=2 OUT=1
+[MON] 6305000 cnt=1 OUT=1
+[MON] 6345000 cnt=0 OUT=0
+[MON] 6425000 cnt=2 OUT=0
+[MON] 6465000 cnt=0 OUT=1
+[MON] 6485000 cnt=1 OUT=0
+[MON] 6505000 cnt=2 OUT=1
+[MON] 6585000 cnt=0 OUT=0
+[MON] 6605000 cnt=1 OUT=1
+[MON] 6665000 cnt=2 OUT=0
+[MON] 6705000 cnt=0 OUT=1
+[MON] 6745000 cnt=2 OUT=1
+[MON] 6785000 cnt=1 OUT=0
+[MON] 6825000 cnt=0 OUT=0
+[MON] 6905000 cnt=1 OUT=1
+[MON] 6905000 cnt=2 OUT=0
+[MON] 6985000 cnt=2 OUT=1
+[MON] 7085000 cnt=1 OUT=0
+[MON] 7145000 cnt=2 OUT=0
+[MON] 7205000 cnt=1 OUT=1
+[MON] 7225000 cnt=2 OUT=1
+[MON] 7385000 cnt=1 OUT=0
+[MON] 7385000 cnt=2 OUT=0
+[MON] 7465000 cnt=2 OUT=1
+[MON] 7625000 cnt=2 OUT=0
+[MON] 7705000 cnt=2 OUT=1
+[MON] 7865000 cnt=2 OUT=0
+[DRV] 7945000 reset done
+[TEST] --- t_load_rl
+[DRV] 8145000 CTRL_WORD cnt=0 addr=3 data=10
+[MON] 8195000 CTRL_WORD cnt=0 addr=3 data=10
+[DRV] 8245000 CTRL_WORD cnt=1 addr=3 data=60
+[MON] 8305000 CTRL_WORD cnt=1 addr=3 data=60
+[DRV] 8355000 CTRL_WORD cnt=2 addr=3 data=b0
+[MON] 8415000 CTRL_WORD cnt=2 addr=3 data=b0
+[DRV] 8445000 LOAD_LSB cnt=0 addr=0 data=20
+[MON] 8495000 LOAD_LSB cnt=0 addr=0 data=20
+[DRV] 8535000 LOAD_MSB cnt=1 addr=1 data=01
+[MON] 8585000 LOAD_MSB cnt=1 addr=1 data=01
+[DRV] 8605000 LOAD_LSB cnt=2 addr=2 data=23
+[MON] 8655000 LOAD_LSB cnt=2 addr=2 data=23
+[DRV] 8695000 LOAD_MSB cnt=2 addr=2 data=01
+[MON] 8735000 LOAD_MSB cnt=2 addr=2 data=01
+[DRV] 9175000 READ cnt=0 addr=0 data=98
+[MON] 9215000 READ cnt=0 addr=0 data=1c
+[DRV] 9265000 READ cnt=1 addr=1 data=d5
+[MON] 9325000 READ cnt=1 addr=1 data=00
+[DRV] 9345000 READ cnt=2 addr=2 data=93
+[MON] 9385000 READ cnt=2 addr=2 data=1f
+[DRV] 9405000 READ cnt=2 addr=2 data=e6
+[MON] 9465000 READ cnt=2 addr=2 data=01
+[TEST] cnt=2 read 011f
+[DRV] 9525000 reset done
+[TEST] --- t_latch
+[DRV] 9725000 CTRL_WORD cnt=0 addr=3 data=30
+[MON] 9765000 CTRL_WORD cnt=0 addr=3 data=30
+[DRV] 9815000 CTRL_WORD cnt=1 addr=3 data=74
+[MON] 9875000 CTRL_WORD cnt=1 addr=3 data=74
+[MON] 9885000 cnt=1 OUT=1
+[DRV] 9905000 LOAD_LSB cnt=0 addr=0 data=23
+[MON] 9945000 LOAD_LSB cnt=0 addr=0 data=23
+[DRV] 9965000 LOAD_MSB cnt=0 addr=0 data=01
+[MON] 10015000 LOAD_MSB cnt=0 addr=0 data=01
+[DRV] 10065000 LOAD_LSB cnt=1 addr=1 data=40
+[MON] 10115000 LOAD_LSB cnt=1 addr=1 data=40
+[DRV] 10145000 LOAD_MSB cnt=1 addr=1 data=00
+[MON] 10205000 LOAD_MSB cnt=1 addr=1 data=00
+[DRV] 10485000 LATCH cnt=0 addr=3 data=04
+[MON] 10535000 LATCH cnt=0 addr=3 data=04
+[DRV] 10575000 LATCH cnt=1 addr=3 data=4e
+[MON] 10635000 LATCH cnt=1 addr=3 data=4e
+[DRV] 11035000 READ cnt=0 addr=0 data=52
+[MON] 11075000 READ cnt=0 addr=0 data=20
+[DRV] 11125000 READ cnt=0 addr=0 data=b4
+[MON] 11185000 READ cnt=0 addr=0 data=01
+[TEST] cnt=0 read 0120
+[DRV] 11205000 READ cnt=1 addr=1 data=a4
+[MON] 11255000 READ cnt=1 addr=1 data=3d
+[DRV] 11305000 READ cnt=1 addr=1 data=7a
+[MON] 11345000 READ cnt=1 addr=1 data=00
+[TEST] cnt=1 read 003d
+[DRV] 11385000 READ cnt=0 addr=0 data=60
+[MON] 11445000 READ cnt=0 addr=0 data=1a
+[DRV] 11475000 READ cnt=0 addr=0 data=06
+[MON] 11535000 READ cnt=0 addr=0 data=01
+[TEST] cnt=0 read 011a
+[DRV] 11565000 READ cnt=1 addr=1 data=86
+[MON] 11625000 READ cnt=1 addr=1 data=37
+[DRV] 11665000 READ cnt=1 addr=1 data=96
+[MON] 11715000 READ cnt=1 addr=1 data=00
+[TEST] cnt=1 read 0037
+[SB] checks=251 mismatches=0
+[COV] cg_ctrl     68.8%
+[COV] cg_cfg      62.4%
+[COV] cg_load     58.2%
+[COV] cg_gate     29.2%
+[COV] cg_gate_m3   0.0%
+[COV] cg_pulse     0.0%
+[COV] cg_read     66.7%
+[COV] cg_bus     100.0%
+[COV] cg_rewrite  66.7%
+[COV] cg_order    16.7%
+[COV] cg_active   50.0%
+[COV] cg_bcd       0.0%
+[COV] total       43.2%
+[TEST] PASS
+$finish called from file "testbench.sv", line 79.
+$finish at simulation time             11755000
+"pit_assertions.sv", 70: tb_top.dut.u_pit_assertions.c_bus_ctrl_read, 1176 attempts, 2 match
+"pit_assertions.sv", 71: tb_top.dut.u_pit_assertions.c_ctrl_illegal_sc, 1176 attempts, 0 match
+"pit_assertions.sv", 262: tb_top.dut.u_KF8253_Counter_2.u_pit_counter_assertions.c_m1_fire, 1176 attempts, 0 match
+"pit_assertions.sv", 263: tb_top.dut.u_KF8253_Counter_2.u_pit_counter_assertions.c_m3_half, 1176 attempts, 14 match
+"pit_assertions.sv", 264: tb_top.dut.u_KF8253_Counter_2.u_pit_counter_assertions.c_m4_strobe, 1176 attempts, 0 match
+"pit_assertions.sv", 265: tb_top.dut.u_KF8253_Counter_2.u_pit_counter_assertions.c_m5_start, 1176 attempts, 0 match
+"pit_assertions.sv", 262: tb_top.dut.u_KF8253_Counter_1.u_pit_counter_assertions.c_m1_fire, 1176 attempts, 0 match
+"pit_assertions.sv", 263: tb_top.dut.u_KF8253_Counter_1.u_pit_counter_assertions.c_m3_half, 1176 attempts, 8 match
+"pit_assertions.sv", 264: tb_top.dut.u_KF8253_Counter_1.u_pit_counter_assertions.c_m4_strobe, 1176 attempts, 0 match
+"pit_assertions.sv", 265: tb_top.dut.u_KF8253_Counter_1.u_pit_counter_assertions.c_m5_start, 1176 attempts, 0 match
+"pit_assertions.sv", 262: tb_top.dut.u_KF8253_Counter_0.u_pit_counter_assertions.c_m1_fire, 1176 attempts, 0 match
+"pit_assertions.sv", 263: tb_top.dut.u_KF8253_Counter_0.u_pit_counter_assertions.c_m3_half, 1176 attempts, 6 match
+"pit_assertions.sv", 264: tb_top.dut.u_KF8253_Counter_0.u_pit_counter_assertions.c_m4_strobe, 1176 attempts, 0 match
+"pit_assertions.sv", 265: tb_top.dut.u_KF8253_Counter_0.u_pit_counter_assertions.c_m5_start, 1176 attempts, 0 match
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 11755000 ps
+CPU Time:      0.570 seconds;       Data structure size:   0.1Mb
+Wed Nov 18 03:06:15 2026
+Finding VCD file...
