@@ -13,8 +13,9 @@ with VCS; there is no commercial simulator on this machine.
 
 See the milestone table in `PLAN.md`. Update the line below whenever a milestone is done.
 
-- NOW: Oct 23 — reference model and scoreboard for modes 0, 2, 3 (binary, gate high),
-  `out_monitor`, 5 directed smoke tests, first bus assertions.
+- NOW: Nov 20 — coverage triage: close or waive the remaining functional bins (cg_pulse,
+  cg_load, cg_cfg, cg_gate) and code coverage holes in `KF8253_Counter`; defect log final.
+  Nov 6 milestone done (`results/eda_regression_2026-11-21.log`).
 
 ## Hard rules
 
