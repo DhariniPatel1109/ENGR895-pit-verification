@@ -24,7 +24,7 @@ was run against each.
 | M4 | `KF8253_Counter.sv:101` | Latch command ignored | Latch | ✓ | ✓ | ✓ | ✓ | Scoreboard read |
 | M5 | `KF8253_Counter.sv:198` | RL=11 reads MSB first | Read path | ✓ | ✓ | ✓ | ✓ | Scoreboard read |
 | M6 | `KF8253_Control_Logic.sv:73` | Counter 1 writes decoded at address 2 | Bus decode | ✓ | ✓ | ✓ | ✓ | Scoreboard OUT |
-| M7 | `KF8253_Counter.sv:168` | Count 0 means 0, not 2^16 / 10^4 | Count loading | – | ✓ | – | – | Scoreboard read (`t_count_max`) |
+| M7 | `KF8253_Counter.sv:168` | Count 0 means 0, not 2^16 / 10^4 | Count loading | – | ✓ | – | – | Scoreboard read of a BCD count of 0 (`t_bcd_borrow`) |
 | M8 | `KF8253_Counter.sv:360` | Mode 1 no retrigger while OUT is low | Mode 1 gate | – | ✓ | ✓ | ✓ | Scoreboard OUT and read |
 | M9 | `KF8253_Counter.sv:502` | Mode 4 strobe stays low after terminal count | Mode 4 output | – | ✓ | ✓ | ✓ | Scoreboard OUT, `a_m4_strobe_one_clk` |
 | M10 | `KF8253_Counter.sv:352` | Mode 0 gate low no longer stops counting | Mode 0 gate | – | ✓ | ✓ | ✓ | Scoreboard OUT and read |
@@ -42,9 +42,11 @@ was run against each.
 - **`t_smoke` alone catches 5 of 10**, which is why the regression does not stop at smoke
   tests: M3 (BCD), M7 (count 0), M8 (mode 1 retrigger), M9 (mode 4 after terminal count) and
   M10 (mode 0 gate) are outside what the smoke tests exercise.
-- **M7 is caught only by `t_directed`**, by the `t_count_max` scenario, which runs one full
-  65,536-clock period. Random stimulus never loads a count of 0 (it would take too long per
-  step), so this directed scenario is what protects R16.
+- **M7 is caught only by `t_directed`**: the first mismatch (`read dut=00 model=98`) is
+  `t_bcd_borrow` reading back a BCD count of 0 that should have become 9998; `t_count_max`
+  loads 0 as well. Random stimulus never loads a count of 0 (a full period takes too long per
+  step), so these directed scenarios, required by the `zero` bin of `cp_count_class`, are
+  what protect R16.
 
 ## Choice of mutations
 
