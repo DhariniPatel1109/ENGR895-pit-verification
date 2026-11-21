@@ -17,7 +17,9 @@ class count_stim;
         value inside {[1:2000]};
         (mode inside {2, 3}) -> value >= 2;
         bcd -> value <= 9999;
-        value dist { [1:2] := 10, [3:15] := 50, [16:300] := 30, [301:2000] := 10 };
+        // :/ spreads each weight over its range, so N=1 and N=2 come up as often as
+        // the plan needs (:= would weight every value alone and bury them).
+        value dist { [1:2] :/ 10, [3:15] :/ 50, [16:300] :/ 30, [301:2000] :/ 10 };
     }
 
     // The value must fit the bytes RL lets through.
@@ -42,7 +44,7 @@ endclass
 // RL and BCD setting, loads and reloads, latches, reads, gate changes and runs of CLK.
 // The scoreboard checks everything; the test itself only chooses what happens next.
 //
-// +ITERS=<n> sets the number of steps (default 400). +SEED picks the sequence.
+// +ITERS=<n> sets the number of steps (default 800). +SEED picks the sequence.
 //
 // Stimulus rules (plan section 3 and the defect log):
 //   - writes happen with every CLK stopped low (C6, avoids D-003)
@@ -53,7 +55,7 @@ endclass
 //   - reads after a wrap are not checked by the scoreboard (D-001)
 //
 class t_random extends pit_test;
-    int     iters = 400;
+    int     iters = 800;
     bit     [2:0]   mode_code [3];  // last mode code given to each counter
 
     function new(virtual pit_if vif);
@@ -87,7 +89,7 @@ class t_random extends pit_test;
         int         c    = pick_counter();
         bit [2:0]   m    = 3'($urandom_range(5, 0));
         bit [1:0]   r    = 2'($urandom_range(3, 1));
-        bit         b    = ($urandom_range(3, 0) == 0);
+        bit         b    = $urandom_range(1, 0);
 
         // Modes 2 and 3 may use either M2 value (R10).
         if (m[1] && $urandom_range(1, 0))

@@ -8,8 +8,7 @@ class pit_cov;
     // Plan bin names: cp_count_class, cp_load_timing, cp_load_clk_phase and so on.
     localparam int CLS_ZERO = 0, CLS_ONE = 1, CLS_TWO = 2, CLS_SMALL = 3, CLS_MID = 4,
                    CLS_LARGE = 5, CLS_MAX = 6;
-    localparam int LT_IDLE = 0, LT_BEFORE_TC = 1, LT_AT_TC = 2, LT_AFTER_TC = 3,
-                   LT_LSB_PARTIAL = 4;
+    localparam int LT_IDLE = 0, LT_BEFORE_TC = 1, LT_AT_TC = 2, LT_AFTER_TC = 3;
     localparam int GE_HELD_HIGH = 0, GE_LOW = 1, GE_RISE_MID = 2, GE_RISE_AT_TC = 3;
     localparam int RW_BACK_TO_BACK = 0, RW_WHILE_OTHER_COUNTS = 1, RW_CTRL_MID_COUNT = 2;
 
@@ -34,7 +33,8 @@ class pit_cov;
     endgroup
 
     // R15, R16, R17, R24, R26, R27
-    covergroup cg_load with function sample(int cls, bit odd, int timing, bit clk_high);
+    covergroup cg_load with function sample(int cls, bit odd, int timing, bit clk_high,
+                                            bit lsb_reload);
         cp_count_class: coverpoint cls {
             bins zero  = {CLS_ZERO};
             bins one   = {CLS_ONE};
@@ -50,8 +50,9 @@ class pit_cov;
             bins before_tc   = {LT_BEFORE_TC};
             bins at_tc       = {LT_AT_TC};
             bins after_tc    = {LT_AFTER_TC};
-            bins lsb_partial = {LT_LSB_PARTIAL};
         }
+        // R24: an LSB-only reload while the counter runs (the "partial reload" of the plan)
+        cp_load_partial: coverpoint lsb_reload { bins lsb_only_reload = {1}; }
         cp_load_clk_phase: coverpoint clk_high { bins clk_low = {0}; bins clk_high = {1}; }
     endgroup
 
@@ -79,7 +80,9 @@ class pit_cov;
     // R34
     covergroup cg_pulse with function sample(bit saw_rise, bit saw_fall);
         cp_gate_pulse_width: coverpoint {saw_rise, saw_fall} {
-            bins no_clk_edge = {2'b00};
+            // A pulse with no CLK rise inside it breaks tGS/tGH (p. 1-316); C7 keeps it out
+            // of legal stimulus, so it is not a coverage goal.
+            ignore_bins no_clk_edge = {2'b00};
             bins rise_only   = {2'b10};
             bins spans_fall  = {2'b01, 2'b11};
         }
@@ -211,13 +214,12 @@ class pit_cov;
         else                           cls = CLS_MAX;
 
         if (!was_running)                       timing = LT_IDLE;
-        else if (m.rl == 2'b01)                 timing = LT_LSB_PARTIAL;
         else if (was_tc && was_count == 0)      timing = LT_AT_TC;
         else if (was_tc)                        timing = LT_AFTER_TC;
         else                                    timing = LT_BEFORE_TC;
 
         cg_cfg.sample(cnt, m.mode, m.bcd, m.rl);
-        cg_load.sample(cls, v % 2, timing, clk_high);
+        cg_load.sample(cls, v % 2, timing, clk_high, was_running && m.rl == 2'b01);
     endfunction
 
     // Called on a CLK rise, before the model sees it.

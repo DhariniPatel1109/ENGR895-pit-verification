@@ -1,0 +1,87 @@
+EDA Playground, Synopsys VCS X-2025.06-SP1, run from edaplayground.com/x/KiRT with run.bash (not saved there)
+Testbench as of the coverage-closure commit (t_cfg_sweep, t_cs_blocks, t_count_extremes, t_load_at_tc,
+t_latch_before_load added; count_stim weights per range; cp_load_partial split out).
+[2026-11-21 19:54:43 UTC] chmod +x run.bash; sed -i -e 's/\r//g' run.bash; ./run.bash
+==================== regression
+t_smoke                [TEST] PASS                                             [SB] checks=251 mismatches=0 sva_errors=0
+t_bus_decode           [TEST] PASS                                             [SB] checks=0 mismatches=0 sva_errors=0
+t_directed             [TEST] PASS                                             [SB] checks=76604 mismatches=0 sva_errors=0
+t_random_s1            [TEST] PASS                                             [SB] checks=9111 mismatches=0 sva_errors=0
+t_random_s2            [TEST] PASS                                             [SB] checks=9929 mismatches=0 sva_errors=0
+t_random_s3            [TEST] PASS                                             [SB] checks=9917 mismatches=0 sva_errors=0
+t_random_s4            [TEST] PASS                                             [SB] checks=9442 mismatches=0 sva_errors=0
+t_random_s5            [TEST] PASS                                             [SB] checks=8986 mismatches=0 sva_errors=0
+t_mode0_after_tc       [TEST] KNOWN-FAIL D-001 reproduced, mismatches=2        [SB] checks=14 mismatches=2 sva_errors=0
+t_mode3_gate           [TEST] KNOWN-FAIL D-002 reproduced, mismatches=8        [SB] checks=23 mismatches=8 sva_errors=0
+t_load_clk_phase       [TEST] KNOWN-FAIL D-003 reproduced, mismatches=1        [SB] checks=17 mismatches=1 sva_errors=0
+t_gate_min_pulse       [TEST] KNOWN-FAIL D-004 reproduced, mismatches=3        [SB] checks=20 mismatches=3 sva_errors=0
+t_gate_high_at_start   [TEST] KNOWN-FAIL D-005 reproduced, mismatches=3        [SB] checks=6 mismatches=3 sva_errors=1
+break_model            [TEST] FAIL errors=85                                   [SB] checks=251 mismatches=85 sva_errors=0
+[SB] 970000 MISMATCH cnt=0 mode=0 count=1 OUT dut=1 model=0
+[SB] 970000 MISMATCH cnt=1 mode=0 count=1 OUT dut=1 model=0
+[SB] 1370000 MISMATCH cnt=2 mode=0 count=1 OUT dut=1 model=0
+==================== functional coverage (last t_random run)
+[COV] cg_ctrl    100.0%
+[COV] cg_cfg      94.3%
+[COV] cg_load     76.4%
+[COV] cg_gate     94.4%
+[COV] cg_gate_m3  33.3%
+[COV] cg_pulse    50.0%
+[COV] cg_read    100.0%
+[COV] cg_bus      95.8%
+[COV] cg_rewrite 100.0%
+[COV] cg_order    16.7%
+[COV] cg_active  100.0%
+[COV] cg_bcd      50.0%
+[COV] total       75.9%
+==================== merged coverage (urg)
+Dashboard
+Date: Sat Nov 21 14:55:07 2026
+Version: X-2025.06-SP1
+Command line: urg -full64 -dir simv.vdb -format text -report urgReport
+Number of tests: 14
+-------------------------------------------------------------------------------
+Total Coverage Summary
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT GROUP
+98.02  96.45  97.45  98.52  95.68  100.00 100.00
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT NAME
+97.62  96.45  97.45  98.52  95.68  100.00 tb_top
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT
+98.51  97.68  98.89  99.27  96.72  100.00
+-------------------------------------------------------------------------------
+Total Groups Coverage Summary
+SCORE  WEIGHT
+100.00 1
+---- groups
+100.00  1
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_bcd
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_order
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_read
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_cfg
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_gate_m3
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_rewrite
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_active
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_pulse
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_ctrl
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_load
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_gate
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_bus
+---- DUT code coverage (score line cond toggle branch)
+KF8253                 100.00 100.00 --     100.00 100.00 --
+KF8253_Control_Logic    99.36 100.00 100.00  97.44 100.00 --
+KF8253_Counter          98.44  98.28  99.39  98.77  97.30 --
+---- uncovered functional bins
+(none)
+---- uncovered DUT lines (==>)
+272 0/1 ==> default : write_count_step <= write_count_step;
+315 0/1 ==> default : read_count_step <= read_count_step;
+584 0/1 ==> default : counter_out <= 1'b0;
+630 0/1 ==> counter_out <= counter_out;
+---- uncovered DUT toggles
+KF8253_Control_Logic: stable_address[2] No No No
+KF8253_Counter: dec_count[16] No No No
+KF8253_Counter: dec2_count[16] No No No
