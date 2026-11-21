@@ -1,5 +1,9 @@
 # EDA Playground setup. EDA compiles design.sv and testbench.sv; everything else is a tab
 # reached by `include. All tabs sit in one flat folder, so use the base names below.
+#
+# Quickest way back after losing the playground:
+#   python tools/make_eda_bundle.py      -> eda_bundle/ holds every file, already named
+#   (eda/design.sv is also committed, ready to copy from GitHub)
 
 # design.sv: paste these four, in this order, one after another, then delete the two
 # `include "KF8253_Definitions.svh" lines. The dut/ files themselves are never edited.
@@ -31,3 +35,6 @@ tb/sva/pit_assertions.sv
 
 # Regression: tick "Use run.bash" and paste this into the run.bash box
 run.bash
+
+# Bug-injection study: paste into the run.bash box instead of run.bash
+run_mutants.bash
