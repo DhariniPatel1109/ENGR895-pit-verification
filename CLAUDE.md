@@ -13,9 +13,9 @@ with VCS; there is no commercial simulator on this machine.
 
 See the milestone table in `PLAN.md`. Update the line below whenever a milestone is done.
 
-- NOW: Dec 4 — bug-injection study (10 RTL mutations applied by script to a copy of the RTL,
-  never to `dut/`), then the report (done with the user). Nov 20 milestone done: 100%
-  functional coverage, waivers in `results/coverage/coverage_closure.md`.
+- NOW: Dec 11 — final report and Report of Completion, written together with the user.
+  Dec 4 milestone done: bug injection 10/10 killed (`docs/bug_injection.md`). Nov 20 done:
+  100% functional coverage, waivers in `results/coverage/coverage_closure.md`.
 
 ## Hard rules
 

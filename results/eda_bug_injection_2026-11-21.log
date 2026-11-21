@@ -1,0 +1,90 @@
+EDA Playground, Synopsys VCS X-2025.06-SP1, run_mutants.bash pasted into the run.bash box of
+edaplayground.com/x/KiRT (not saved there). Detection set per mutant: t_smoke, t_directed,
+t_random +SEED=1 (r1), t_random +SEED=2 (r2). Runs were split into batches to fit the EDA time
+limit. Mutants 2, 3 and 9 were run a second time with assertion names printed; results were
+identical to the first run.
+
+---- batch 1 [2026-11-21 20:26:32 UTC], MUTANTS="0 1 2 3 4 5" (M5 cut off by the time limit, rerun in batch 2)
+==================== bug injection
+M0: unmutated design (must survive every test)
+    t_smoke    passed
+    t_directed passed
+    r1         passed
+    r2         passed
+  => baseline clean
+M1: Mode 2: OUT goes low at count 2 instead of 1
+    line 604 now:                    else if (count_next == 17'b0_0000_0000_0000_0010)
+    t_smoke    CAUGHT  [TEST] FAIL errors=58 sva=0 | [SB] 2590000 MISMATCH cnt=1 mode=2 count=2 OUT dut=0 model=1
+    t_directed CAUGHT  [TEST] FAIL errors=155 sva=0 | [SB] 610000 MISMATCH cnt=0 mode=2 count=2 OUT dut=0 model=1
+    r1         CAUGHT  [TEST] FAIL errors=156 sva=0 | [SB] 18160000 MISMATCH cnt=0 mode=2 count=2 OUT dut=0 model=1
+    r2         CAUGHT  [TEST] FAIL errors=70 sva=0 | [SB] 47700000 MISMATCH cnt=2 mode=2 count=2 OUT dut=0 model=1
+  => KILLED
+M4: Latch command ignored
+    line 217 now:            count_latched_flag <= 1'b0;
+    t_smoke    CAUGHT  [TEST] FAIL errors=2 sva=0 | [SB] 11080000 MISMATCH cnt=0 read dut=1a model=20
+    t_directed CAUGHT  [TEST] FAIL errors=1 sva=0 | [SB] 36000000 MISMATCH cnt=0 read dut=49 model=4e
+    r1         CAUGHT  [TEST] FAIL errors=4 sva=0 | [SB] 28180000 MISMATCH cnt=1 read dut=77 model=81
+    r2         CAUGHT  [TEST] FAIL errors=5 sva=0 | [SB] 106570000 MISMATCH cnt=1 read dut=01 model=04
+  => KILLED
+
+---- batch 2 [2026-11-21 20:28:05 UTC], MUTANTS="5 6 7 8"
+M5: RL=11 reads MSB first
+    line 314 now:                `RL_SELECT_LSB_MSB  : read_count_step <= 1'b0;
+    t_smoke    CAUGHT  [TEST] FAIL errors=10 sva=0 | [SB] 9390000 MISMATCH cnt=2 read dut=01 model=1f
+    t_directed CAUGHT  [TEST] FAIL errors=40 sva=0 | [SB] 33060000 MISMATCH cnt=0 read dut=12 model=33
+    r1         CAUGHT  [TEST] FAIL errors=30 sva=0 | [SB] 28180000 MISMATCH cnt=1 read dut=01 model=81
+    r2         CAUGHT  [TEST] FAIL errors=26 sva=0 | [SB] 125720000 MISMATCH cnt=0 read dut=01 model=0d
+  => KILLED
+M6: Bus decode: counter 1 writes land on address 2
+    line 99 now:    assign write_counter_1 = (stable_address == `ADDRESS_COUNTER_2)  & write_flag;
+    t_smoke    CAUGHT  [TEST] FAIL errors=33 sva=0 | [SB] 970000 MISMATCH cnt=1 mode=0 count=0 OUT dut=0 model=1
+    t_directed CAUGHT  [TEST] FAIL errors=90 sva=0 | [SB] 2210000 MISMATCH cnt=1 mode=3 count=6 OUT dut=1 model=0
+    r1         CAUGHT  [TEST] FAIL errors=348 sva=0 | [SB] 11610000 MISMATCH cnt=1 mode=0 count=0 OUT dut=0 model=1
+    r2         CAUGHT  [TEST] FAIL errors=457 sva=0 | [SB] 11590000 MISMATCH cnt=1 mode=3 count=10 OUT dut=1 model=0
+  => KILLED
+M7: Count 0 is 0, not 2^16 / 10^4
+    line 284 now:        count_preset_load[16]   = (count_preset_load[15:0] == 16'h0000) ? 1'b0 : 1'b0;
+    t_smoke    passed
+    t_directed CAUGHT  [TEST] FAIL errors=8 sva=0 | [SB] 39200000 MISMATCH cnt=0 read dut=00 model=98
+    r1         passed
+    r2         passed
+  => KILLED
+M8: Mode 1: no retrigger while OUT is low
+    line 476 now:                if (gate_edge && counter_out)
+    t_smoke    passed
+    t_directed CAUGHT  [TEST] FAIL errors=4 sva=0 | [SB] 23410000 MISMATCH cnt=0 mode=1 count=4 OUT dut=1 model=0
+    r1         CAUGHT  [TEST] FAIL errors=69 sva=0 | [SB] 5360000 MISMATCH cnt=0 mode=1 count=2 OUT dut=1 model=0
+    r2         CAUGHT  [TEST] FAIL errors=7 sva=0 | [SB] 137790000 MISMATCH cnt=0 read dut=d4 model=02
+  => KILLED
+
+---- batch 3 [2026-11-21 20:29:33 UTC], MUTANTS="9 10"
+M10: Mode 0: gate low no longer stops counting
+    line 468 now:                if (1'b0)
+    t_smoke    passed
+    t_directed CAUGHT  [TEST] FAIL errors=3 sva=0 | [SB] 34410000 MISMATCH cnt=0 read dut=fb model=fe
+    r1         CAUGHT  [TEST] FAIL errors=270 sva=0 | [SB] 219100000 MISMATCH cnt=1 mode=0 count=46 OUT dut=1 model=0
+    r2         CAUGHT  [TEST] FAIL errors=134 sva=0 | [SB] 25040000 MISMATCH cnt=1 read dut=02 model=03
+  => KILLED
+
+---- batch 4 [2026-11-21 20:30:52 UTC], MUTANTS="2 3 9", assertion names printed
+M2: Mode 3: odd N low half steps by 2, not 3
+    line 494 now:                        count_next = dec2_count;
+    t_smoke    CAUGHT  [TEST] FAIL errors=25 sva=8 a_m3_duration | [SB] 6270000 MISMATCH cnt=2 mode=3 count=3 OUT dut=0 model=1
+    t_directed CAUGHT  [TEST] FAIL errors=21 sva=6 a_m3_duration | [SB] 14940000 MISMATCH cnt=1 mode=3 count=5 OUT dut=0 model=1
+    r1         CAUGHT  [TEST] FAIL errors=84 sva=15 a_m3_duration | [SB] 40100000 MISMATCH cnt=2 mode=3 count=11 OUT dut=0 model=1
+    r2         CAUGHT  [TEST] FAIL errors=47 sva=10 a_m3_duration | [SB] 11040000 MISMATCH cnt=2 mode=3 count=49 OUT dut=0 model=1
+  => KILLED
+M3: BCD: units digit borrows to 8, not 9
+    line 447 now:                    decrement[3:0]  = 4'd8;
+    t_smoke    passed
+    t_directed CAUGHT  [TEST] FAIL errors=26 sva=6 a_m3_duration | [SB] 37720000 MISMATCH cnt=0 read dut=98 model=99
+    r1         CAUGHT  [TEST] FAIL errors=74 sva=6 a_m3_duration | [SB] 18160000 MISMATCH cnt=0 mode=2 count=2 OUT dut=0 model=1
+    r2         CAUGHT  [TEST] FAIL errors=198 sva=20 a_m3_duration | [SB] 10720000 MISMATCH cnt=2 mode=3 count=8 OUT dut=1 model=0
+  => KILLED
+M9: Mode 4: strobe stays low after terminal count
+    line 618 now:                    if (count_period)
+    t_smoke    passed
+    t_directed CAUGHT  [TEST] FAIL errors=59 sva=59 a_m4_strobe_one_clk | [SB] 15060000 MISMATCH cnt=2 mode=4 count=65535 OUT dut=0 model=1
+    r1         CAUGHT  [TEST] FAIL errors=531 sva=531 a_m4_strobe_one_clk | [SB] 13710000 MISMATCH cnt=1 mode=4 count=65535 OUT dut=0 model=1
+    r2         CAUGHT  [TEST] FAIL errors=704 sva=704 a_m4_strobe_one_clk | [SB] 37220000 MISMATCH cnt=0 mode=4 count=65535 OUT dut=0 model=1
+  => KILLED

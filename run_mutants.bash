@@ -34,17 +34,18 @@ EOF
 )
 
 mutate() {
-    # $1 line, $2 old, $3 new; writes mut.sv
+    # $1 line, $2 old, $3 new; writes mut.sv. Fails unless the original text is on that line
+    # and the mutated text is on it afterwards. (No cmp or diff on the EDA runner.)
+    sed -n "${1}p" design.sv | grep -qF -- "$2" || return 1
     LN="$1" OLD="$2" NEW="$3" perl -pe 'if ($. == $ENV{LN}) { s/\Q$ENV{OLD}\E/$ENV{NEW}/ }' design.sv > mut.sv
-    if cmp -s design.sv mut.sv; then
-        return 1
-    fi
+    sed -n "${1}p" mut.sv | grep -qF -- "$3" || return 1
+    [ "$(wc -l < mut.sv)" = "$(wc -l < design.sv)" ] || return 1
     return 0
 }
 
 run_set() {
     # $1 mutant id; prints one line per detection test and returns 0 if any test caught it
-    local id=$1 caught=1 name args log result sva first
+    local id=$1 caught=1 name args log result sva svas first
     for d in $DETECT; do
         name=${d%%:*}
         args=$(echo "${d#*:}" | tr ',' ' ')
@@ -52,10 +53,11 @@ run_set() {
         ./simv_m"$id" -licqueue +vcs+lic+wait $args > "$log" 2>&1
         result=$(grep -E '^\[TEST\] (PASS|FAIL)' "$log" | tail -1)
         sva=$(grep -c '\[SVA\]' "$log")
+        svas=$(grep -o '\[SVA\] a_[a-z0-9_]*' "$log" | sort -u | sed 's/\[SVA\] //' | tr '\n' ' ')
         first=$(grep -m1 -E 'MISMATCH|\[SVA\]|\[TEST\] ERROR|Fatal|timeout' "$log" | cut -c1-110)
         if [ "$result" != "[TEST] PASS" ] || [ "$sva" != "0" ]; then
             caught=0
-            printf "    %-10s CAUGHT  %s sva=%s | %s\n" "$name" "${result:-NO RESULT}" "$sva" "$first"
+            printf "    %-10s CAUGHT  %s sva=%s %s| %s\n" "$name" "${result:-NO RESULT}" "$sva" "$svas" "$first"
         else
             printf "    %-10s passed\n" "$name"
         fi
@@ -77,7 +79,7 @@ for id in $MUTANTS; do
         fi
     fi
     echo "M$id: $desc"
-    diff design.sv mut.sv | grep '^>' | sed 's/^>/    edit:/'
+    [ "$id" != "0" ] && echo "    line $ln now:$(sed -n "${ln}p" mut.sv)"
     vcs -full64 -licqueue -sverilog -timescale=1ns/1ps -o simv_m"$id" mut.sv testbench.sv \
         > "m${id}_compile.log" 2>&1
     if [ ! -x ./simv_m"$id" ]; then
