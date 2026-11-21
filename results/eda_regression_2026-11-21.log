@@ -1,0 +1,80 @@
+EDA Playground, Synopsys VCS X-2025.06-SP1, playground edaplayground.com/x/KiRT (run.bash not saved there)
+[2026-11-21 19:42:32 UTC] chmod +x run.bash; sed -i -e 's/\r//g' run.bash; ./run.bash
+==================== regression
+t_smoke                [TEST] PASS                                             [SB] checks=251 mismatches=0 sva_errors=0
+t_bus_decode           [TEST] PASS                                             [SB] checks=0 mismatches=0 sva_errors=0
+t_directed             [TEST] PASS                                             [SB] checks=76293 mismatches=0 sva_errors=0
+t_random_s1            [TEST] PASS                                             [SB] checks=4226 mismatches=0 sva_errors=0
+t_random_s2            [TEST] PASS                                             [SB] checks=4728 mismatches=0 sva_errors=0
+t_random_s3            [TEST] PASS                                             [SB] checks=4958 mismatches=0 sva_errors=0
+t_random_s4            [TEST] PASS                                             [SB] checks=4846 mismatches=0 sva_errors=0
+t_random_s5            [TEST] PASS                                             [SB] checks=4308 mismatches=0 sva_errors=0
+t_mode0_after_tc       [TEST] KNOWN-FAIL D-001 reproduced, mismatches=2        [SB] checks=14 mismatches=2 sva_errors=0
+t_mode3_gate           [TEST] KNOWN-FAIL D-002 reproduced, mismatches=8        [SB] checks=23 mismatches=8 sva_errors=0
+t_load_clk_phase       [TEST] KNOWN-FAIL D-003 reproduced, mismatches=1        [SB] checks=17 mismatches=1 sva_errors=0
+t_gate_min_pulse       [TEST] KNOWN-FAIL D-004 reproduced, mismatches=3        [SB] checks=20 mismatches=3 sva_errors=0
+t_gate_high_at_start   [TEST] KNOWN-FAIL D-005 reproduced, mismatches=3        [SB] checks=6 mismatches=3 sva_errors=1
+break_model            [TEST] FAIL errors=85                                   [SB] checks=251 mismatches=85 sva_errors=0
+[SB] 970000 MISMATCH cnt=0 mode=0 count=1 OUT dut=1 model=0
+[SB] 970000 MISMATCH cnt=1 mode=0 count=1 OUT dut=1 model=0
+[SB] 1370000 MISMATCH cnt=2 mode=0 count=1 OUT dut=1 model=0
+==================== functional coverage (last t_random run)
+[COV] cg_ctrl    100.0%
+[COV] cg_cfg      88.1%
+[COV] cg_load     64.6%
+[COV] cg_gate     81.9%
+[COV] cg_gate_m3  33.3%
+[COV] cg_pulse    33.3%
+[COV] cg_read    100.0%
+[COV] cg_bus      95.8%
+[COV] cg_rewrite 100.0%
+[COV] cg_order    16.7%
+[COV] cg_active  100.0%
+[COV] cg_bcd      50.0%
+[COV] total       72.0%
+==================== merged coverage (urg)
+Dashboard
+Date: Sat Nov 21 14:42:55 2026
+Version: X-2025.06-SP1
+Command line: urg -full64 -dir simv.vdb -format text -report urgReport
+Number of tests: 14
+-------------------------------------------------------------------------------
+Total Coverage Summary
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT GROUP
+95.90  96.09  96.70  91.64  95.09  100.00 95.91
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT NAME
+95.90  96.09  96.70  91.64  95.09  100.00 tb_top
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT
+97.82  97.35  97.78  97.82  96.17  100.00
+-------------------------------------------------------------------------------
+Total Groups Coverage Summary
+SCORE  WEIGHT
+95.91  1
+---- groups
+95.91   1
+66.67   1 100 1 0 64 64 pit_pkg::pit_cov::cg_pulse
+87.86   1 100 1 0 64 64 pit_pkg::pit_cov::cg_load
+97.78   1 100 1 0 64 64 pit_pkg::pit_cov::cg_cfg
+98.61   1 100 1 0 64 64 pit_pkg::pit_cov::cg_gate
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_bcd
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_order
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_read
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_gate_m3
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_rewrite
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_active
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_ctrl
+100.00  1 100 1 0 64 64 pit_pkg::pit_cov::cg_bus
+---- KF8253_Counter code coverage
+Module : KF8253_Counter
+SCORE  LINE   COND   TOGGLE BRANCH ASSERT
+97.39  97.84  98.79  96.32  96.62  --
+Line Coverage for Module : KF8253_Counter
+Line No.   Total  Covered  Percent
+TOTAL      232    227      97.84
+Cond Coverage for Module : KF8253_Counter
+           Total  Covered  Percent
+Conditions 165    163      98.79

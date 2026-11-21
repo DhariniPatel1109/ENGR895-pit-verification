@@ -18,7 +18,7 @@ TESTS="t_smoke t_bus_decode t_directed"
 DEFECTS="t_mode0_after_tc t_mode3_gate t_load_clk_phase t_gate_min_pulse t_gate_high_at_start"
 CM="line+cond+tgl+branch"
 
-vcs -licqueue -sverilog -timescale=1ns/1ps +vcs+flush+all -cm $CM design.sv testbench.sv \
+vcs -full64 -licqueue -sverilog -timescale=1ns/1ps +vcs+flush+all -cm $CM design.sv testbench.sv \
     > compile.log 2>&1
 if [ ! -x ./simv ]; then
     cat compile.log
@@ -60,7 +60,7 @@ echo "==================== functional coverage (last t_random run)"
 grep -E '^\[COV\]' "t_random_s${SEEDS##* }.log"
 
 echo "==================== merged coverage (urg)"
-urg -dir simv.vdb -format text -report urgReport > urg.log 2>&1
+urg -full64 -dir simv.vdb -format text -report urgReport > urg.log 2>&1
 if [ -f urgReport/dashboard.txt ]; then
     cat urgReport/dashboard.txt
     echo "---- groups"

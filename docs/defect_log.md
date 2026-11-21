@@ -4,18 +4,21 @@
 or ambiguous, with the decision taken for this project.
 
 Evidence for "Confirmed" entries: `results/defect_probe_2026-11-01.sv` and `.log`, run on
-Verilator 5.020 with a control case for each entry. VCS confirmation is pending. The project
-simulator is VCS, so a Verilator result is strong evidence but is not yet the final word.
+Verilator 5.020 with a control case for each entry, and the directed defect tests on VCS
+X-2025.06-SP1 (`results/eda_regression_2026-11-21.log`), where each one ends with
+`KNOWN-FAIL D-00x reproduced`: D-001 `t_mode0_after_tc`, D-002 `t_mode3_gate`, D-003
+`t_load_clk_phase`, D-004 `t_gate_min_pulse`, D-005 `t_gate_high_at_start` (which also fires
+`a_m1_gate_edge_only`).
 
 ## Defects
 
 | ID | Date | Datasheet | RTL | Observed | Expected | Status |
 |---|---|---|---|---|---|---|
-| D-001 | 2026-11-01 | p. 1-310 Mode 0 | `KF8253_Counter.sv:302-303` | Count stops at 0. Mode 0, N=3, 12 CLKs: readback 0000 | "The counter continues to decrement after terminal count", so FFF8 | Confirmed (Verilator) |
-| D-002 | 2026-11-01 | p. 1-311 Mode 3, Fig. 6 | `KF8253_Counter.sv:386-389`, `:496-497` | Mode 3, N=4, gate low at count 2, then high: OUT goes low on the first CLK, skipping the high half | Gate rising initiates a full count, so OUT stays high for N/2 = 2 CLKs. Gate low at count 4 behaves correctly | Confirmed (Verilator) |
-| D-003 | 2026-11-01 | p. 1-310 Counter Loading | `KF8253_Counter.sv:240-243`, `:355-356` | Write ends with CLK high: count loads on the next falling edge alone, one CLK early | Load needs a rising and then a falling edge after the write | Confirmed (Verilator) |
-| D-004 | 2026-11-01 | p. 1-316 tGW, tGS, tGH | `KF8253_Counter.sv:222-234` | Mode 1, 160 ns gate pulse around CLK rise, gone before CLK fall: no trigger | Pulse meets tGW=150, tGS=100, tGH=50, so it triggers. A pulse spanning CLK fall does trigger | Confirmed (Verilator) |
-| D-005 | 2026-11-01 | p. 1-310 Mode 1, p. 1-311 Mode 5 | `KF8253_Counter.sv:224`, `:234` | Mode 1, gate held high from reset, no CLK before load: OUT goes low with no gate edge | No rising edge, so OUT stays high. With CLK running before the load, OUT stays high correctly | Confirmed (Verilator) |
+| D-001 | 2026-11-01 | p. 1-310 Mode 0 | `KF8253_Counter.sv:302-303` | Count stops at 0. Mode 0, N=3, 12 CLKs: readback 0000 | "The counter continues to decrement after terminal count", so FFF8 | Confirmed (Verilator, VCS) |
+| D-002 | 2026-11-01 | p. 1-311 Mode 3, Fig. 6 | `KF8253_Counter.sv:386-389`, `:496-497` | Mode 3, N=4, gate low at count 2, then high: OUT goes low on the first CLK, skipping the high half | Gate rising initiates a full count, so OUT stays high for N/2 = 2 CLKs. Gate low at count 4 behaves correctly | Confirmed (Verilator, VCS) |
+| D-003 | 2026-11-01 | p. 1-310 Counter Loading | `KF8253_Counter.sv:240-243`, `:355-356` | Write ends with CLK high: count loads on the next falling edge alone, one CLK early | Load needs a rising and then a falling edge after the write | Confirmed (Verilator, VCS) |
+| D-004 | 2026-11-01 | p. 1-316 tGW, tGS, tGH | `KF8253_Counter.sv:222-234` | Mode 1, 160 ns gate pulse around CLK rise, gone before CLK fall: no trigger | Pulse meets tGW=150, tGS=100, tGH=50, so it triggers. A pulse spanning CLK fall does trigger | Confirmed (Verilator, VCS) |
+| D-005 | 2026-11-01 | p. 1-310 Mode 1, p. 1-311 Mode 5 | `KF8253_Counter.sv:224`, `:234` | Mode 1, gate held high from reset, no CLK before load: OUT goes low with no gate edge | No rising edge, so OUT stays high. With CLK running before the load, OUT stays high correctly | Confirmed (Verilator, VCS) |
 
 ## Ambiguities
 

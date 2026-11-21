@@ -46,8 +46,11 @@ A deliberate violation is a directed test, not random stimulus.
 
 ## 4. Requirements
 
-Every check named below now exists in `tb/`. `t_bus_decode` passes on VCS at seed 1
-(`results/eda_t_bus_decode_2026-11-01.log`); the rest are awaiting their first VCS run.
+Every check named below exists in `tb/` and has run on VCS
+(`results/eda_regression_2026-11-21.log`, 14 runs): every directed test and five random seeds
+pass with no mismatch and no assertion failure, each known-defect test reproduces its defect,
+and `+BREAK_MODEL` produces 85 mismatches. Merged coverage: functional 95.91%, assertions
+100%, `KF8253_Counter` line 97.84%, condition 98.79%, toggle 96.32%, branch 96.62%.
 The model and every assertion were cross-checked against the DUT on Verilator at pin level
 (about 260,000 OUT checks over 6 random seeds, no mismatch, no assertion failure, and each
 assertion shown to trigger when its consequent is inverted).
