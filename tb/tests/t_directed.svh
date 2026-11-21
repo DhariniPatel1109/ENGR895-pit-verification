@@ -23,7 +23,8 @@ class t_directed extends pit_test;
             "t_prog_order", "t_three_counters", "t_count_max", "t_load_delay",
             "t_mode0_rewrite", "t_mode1", "t_mode1_retrigger", "t_mode2_reload",
             "t_mode2_gate", "t_mode4", "t_mode4_reload", "t_mode5", "t_read_order",
-            "t_read_inhibited", "t_latch_hold", "t_bcd_borrow",
+            "t_read_inhibited", "t_latch_hold", "t_bcd_borrow", "t_cs_blocks",
+            "t_count_extremes", "t_load_at_tc", "t_latch_before_load", "t_cfg_sweep",
             "t_mode0_after_tc", "t_load_clk_phase", "t_mode3_gate", "t_gate_min_pulse",
             "t_gate_high_at_start":
                 return 1'b1;
@@ -69,6 +70,11 @@ class t_directed extends pit_test;
                 t_read_inhibited();      env.restart();
                 t_latch_hold();          env.restart();
                 t_bcd_borrow();          env.restart();
+                t_cs_blocks();           env.restart();
+                t_count_extremes();      env.restart();
+                t_load_at_tc();          env.restart();
+                t_latch_before_load();   env.restart();
+                t_cfg_sweep();           env.restart();
                 t_count_max();
             end
             "t_cs_toggle_counting": t_cs_toggle_counting();
@@ -90,6 +96,11 @@ class t_directed extends pit_test;
             "t_read_inhibited":     t_read_inhibited();
             "t_latch_hold":         t_latch_hold();
             "t_bcd_borrow":         t_bcd_borrow();
+            "t_cs_blocks":          t_cs_blocks();
+            "t_count_extremes":     t_count_extremes();
+            "t_load_at_tc":         t_load_at_tc();
+            "t_latch_before_load":  t_latch_before_load();
+            "t_cfg_sweep":          t_cfg_sweep();
             "t_mode0_after_tc":     t_mode0_after_tc();
             "t_load_clk_phase":     t_load_clk_phase();
             "t_mode3_gate":         t_mode3_gate();
@@ -389,6 +400,93 @@ class t_directed extends pit_test;
         env.clk.tick(3'b111, 3);
         read16(0, v);
         env.clk.tick(3'b110, 40);
+    endtask
+
+    // R4: WR or RD with CS high is ignored. A write that got through would reload counter 0
+    // or reprogram it to mode 0, and the scoreboard would see OUT change.
+    task t_cs_blocks();
+        $display("[TEST] --- t_cs_blocks");
+        ctrl_word(0, RL_LSB, 3'b010, 1'b0);
+        load(LOAD_LSB, 0, 8'd4);
+        env.clk.tick(3'b001, 3);
+        strobe_cs_high(1'b0, 2'b00, 8'd2);         // count write
+        strobe_cs_high(1'b0, 2'b11, 8'h10);        // control word: counter 0, LSB, mode 0
+        strobe_cs_high(1'b1, 2'b00, 8'h00);        // read
+        env.clk.tick(3'b001, 12);
+    endtask
+
+    // R16, R14: the largest counts (FFFF binary, 9999 BCD) load and count on every counter,
+    // then a small count replaces them, so every count bit rises and falls.
+    task t_count_extremes();
+        bit [15:0]  v;
+
+        $display("[TEST] --- t_count_extremes");
+        for (int c = 0; c < 3; c++)
+            ctrl_word(c, RL_BOTH, 3'b000, 1'b0);
+        for (int c = 0; c < 3; c++)
+            load16(c, 16'hFFFF);
+        env.clk.tick(3'b111, 3);
+        for (int c = 0; c < 3; c++)
+            read16(c, v);
+        for (int c = 0; c < 3; c++)
+            load16(c, 16'h0001);
+        env.clk.tick(3'b111, 3);
+
+        for (int c = 0; c < 3; c++)
+            ctrl_word(c, RL_BOTH, 3'b000, 1'b1);
+        for (int c = 0; c < 3; c++)
+            load16(c, 16'h9999);
+        env.clk.tick(3'b111, 3);
+        for (int c = 0; c < 3; c++)
+            read16(c, v);
+    endtask
+
+    // R17: a count written exactly at terminal count (mode 0); and in mode 4 a gate that
+    // goes low and high again after terminal count (R30).
+    task t_load_at_tc();
+        $display("[TEST] --- t_load_at_tc");
+        ctrl_word(0, RL_LSB, 3'b000, 1'b0);
+        load(LOAD_LSB, 0, 8'd3);
+        env.clk.tick(3'b001, 4);        // loads 3, then 2, 1, 0: OUT high, count at 0
+        load(LOAD_LSB, 0, 8'd5);
+        env.clk.tick(3'b001, 8);
+
+        ctrl_word(1, RL_LSB, 3'b100, 1'b0);
+        load(LOAD_LSB, 1, 8'd3);
+        env.clk.tick(3'b010, 6);        // past the strobe
+        env.clk.set_gate(1, 1'b0);
+        env.clk.set_gate(1, 1'b1);
+        env.clk.tick(3'b010, 4);
+    endtask
+
+    // R37: a latch command before any count is loaded. The datasheet leaves that value
+    // undefined, so the read is not compared; counting afterwards must be normal.
+    task t_latch_before_load();
+        bit [15:0]  v;
+
+        $display("[TEST] --- t_latch_before_load");
+        ctrl_word(0, RL_BOTH, 3'b010, 1'b0);
+        latch(0);
+        env.clk.tick(3'b001, 2);
+        read16(0, v);
+        load16(0, 16'h0006);
+        env.clk.tick(3'b001, 14);
+        latch(0);
+        read16(0, v);
+    endtask
+
+    // R9, R10, R11, R14: every counter x mode x BCD x RL combination is programmed, loaded and
+    // clocked, so cx_mode_bcd_rl closes without depending on which random seeds ran.
+    task t_cfg_sweep();
+        $display("[TEST] --- t_cfg_sweep");
+        for (int c = 0; c < 3; c++)
+            for (int m = 0; m < 6; m++)
+                for (int b = 0; b < 2; b++)
+                    for (int r = 1; r < 4; r++) begin
+                        ctrl_word(c, 2'(r), 3'(m), 1'(b));
+                        load16(c, (r == 2) ? 16'h0100 : 16'h0003);
+                        env.clk.tick(3'b001 << c, 2);
+                    end
     endtask
 
     // ---------------------------------------------------------------- known defects

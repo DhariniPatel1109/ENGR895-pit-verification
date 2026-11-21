@@ -205,6 +205,22 @@ virtual class pit_test;
         transfer(t, seen);
     endtask
 
+    // R4: a WR or RD strobe with CS held high, while the bus driver is idle. The access
+    // must be ignored, so the monitor reports nothing and the models do not change.
+    task strobe_cs_high(bit is_read, bit [1:0] a, bit [7:0] d);
+        env.vif.drv_cb.addr    <= a;
+        env.vif.drv_cb.data_in <= d;
+        @(env.vif.drv_cb);
+        if (is_read)
+            env.vif.drv_cb.rd_n <= 1'b0;
+        else
+            env.vif.drv_cb.wr_n <= 1'b0;
+        repeat (3) @(env.vif.drv_cb);
+        env.vif.drv_cb.rd_n <= 1'b1;
+        env.vif.drv_cb.wr_n <= 1'b1;
+        repeat (3) @(env.vif.drv_cb);
+    endtask
+
     // R5: toggles CS with RD and WR held high, while the bus driver is idle.
     task cs_wiggle(int n);
         repeat (n) begin

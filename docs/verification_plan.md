@@ -49,8 +49,10 @@ A deliberate violation is a directed test, not random stimulus.
 Every check named below exists in `tb/` and has run on VCS
 (`results/eda_regression_2026-11-21.log`, 14 runs): every directed test and five random seeds
 pass with no mismatch and no assertion failure, each known-defect test reproduces its defect,
-and `+BREAK_MODEL` produces 85 mismatches. Merged coverage: functional 95.91%, assertions
-100%, `KF8253_Counter` line 97.84%, condition 98.79%, toggle 96.32%, branch 96.62%.
+and `+BREAK_MODEL` produces 85 mismatches. After coverage closure
+(`results/eda_regression_2026-11-21_closure.log`, `results/coverage/coverage_closure.md`):
+functional 100%, assertions 100%, `KF8253_Counter` line 98.28%, condition 99.39%, toggle
+98.77%, branch 97.30%, with every remaining DUT hole waived as unreachable (W1–W8).
 The model and every assertion were cross-checked against the DUT on Verilator at pin level
 (about 260,000 OUT checks over 6 random seeds, no mismatch, no assertion failure, and each
 assertion shown to trigger when its consequent is inverted).
@@ -151,7 +153,8 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 | `cx_mode_gate` | Mode × gate event | R32 |
 | `cp_gate_vs_count` | Gate low at each count phase, including the reload boundary | R28 |
 | `cp_gate_pulse_width` | Pulse around CLK rise only; pulse spanning CLK fall; pulse with no CLK edge | R34 |
-| `cp_load_timing` | Before, at, after terminal count; partial LSB reload | R17, R24 |
+| `cp_load_timing` | Before the first load, before, at and after terminal count | R17, R24 |
+| `cp_load_partial` | LSB-only reload while the counter runs | R24 |
 | `cp_load_clk_phase` | Write ends with CLK low; write ends with CLK high | R15 |
 | `cp_read_kind` | Latched, unlatched | R36, R37 |
 | `cp_read_when` | Before the first load; mid-count; after terminal count | R36, R37 |
@@ -162,7 +165,9 @@ Names: assertions `a_<area>_<check>`, coverage bins `cp_*`/`cx_*`, tests `t_*`.
 | `cp_bcd_borrow` | Borrow across each decade boundary | R40 |
 
 Code coverage (line, branch, toggle) is collected on `KF8253_Counter.sv`. Closure target is
-100% functional, with any exclusion justified in writing in `results/coverage/`.
+100% functional, with any exclusion justified in writing in `results/coverage/`. Reached on
+2026-11-21: 100% functional; the triage and the eight waivers are in
+`results/coverage/coverage_closure.md`.
 
 ## 6. Handling known defects
 

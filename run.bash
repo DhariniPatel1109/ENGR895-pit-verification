@@ -65,8 +65,21 @@ if [ -f urgReport/dashboard.txt ]; then
     cat urgReport/dashboard.txt
     echo "---- groups"
     grep -E '^[[:space:]]*[0-9.]+[[:space:]]' urgReport/groups.txt | head -40
-    echo "---- KF8253_Counter code coverage"
-    grep -A6 'Module : KF8253_Counter' urgReport/modinfo.txt | head -20
+    echo "---- DUT code coverage (score line cond toggle branch)"
+    for m in KF8253 KF8253_Control_Logic KF8253_Counter; do
+        awk -v m="$m" '$0 ~ "^Module : "m"$" {f=1; next} /^Module : / {f=0} f' \
+            urgReport/modinfo.txt > "cov_$m.txt"
+        printf "%-22s %s\n" "$m" "$(grep -m1 -A1 '^SCORE' "cov_$m.txt" | tail -1)"
+    done
+    echo "---- uncovered functional bins"
+    grep -A8 '^Uncovered bins' urgReport/grpinfo.txt | grep -vE '^(Uncovered bins|NAME|--)?$' | head -40
+    echo "---- uncovered DUT lines (==>)"
+    grep -h '[0-9]/[0-9] *==>' cov_KF8253*.txt | head -20
+    echo "---- uncovered DUT toggles"
+    for m in KF8253_Control_Logic KF8253_Counter; do
+        awk '/^Toggle Coverage for Module/{f=1} /^Branch Coverage for Module/{f=0} f' "cov_$m.txt" \
+            | grep -E '[[:space:]]No[[:space:]]' | sed "s/^/$m: /" | head -20
+    done
 else
     tail -20 urg.log
 fi

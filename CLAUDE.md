@@ -13,9 +13,9 @@ with VCS; there is no commercial simulator on this machine.
 
 See the milestone table in `PLAN.md`. Update the line below whenever a milestone is done.
 
-- NOW: Nov 20 — coverage triage: close or waive the remaining functional bins (cg_pulse,
-  cg_load, cg_cfg, cg_gate) and code coverage holes in `KF8253_Counter`; defect log final.
-  Nov 6 milestone done (`results/eda_regression_2026-11-21.log`).
+- NOW: Dec 4 — bug-injection study (10 RTL mutations applied by script to a copy of the RTL,
+  never to `dut/`), then the report (done with the user). Nov 20 milestone done: 100%
+  functional coverage, waivers in `results/coverage/coverage_closure.md`.
 
 ## Hard rules
 
