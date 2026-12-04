@@ -1,45 +1,45 @@
 # KF8253 defense: speaker script
 
-Timing at 130 words per minute: full talk about **44:44**, rushed about **36:53** (skip the lines marked *skip if short*).
+Timing at 130 words per minute: full talk about **44:53**, rushed about **37:01** (skip the lines marked *skip if short*).
 Cues in [brackets] are not spoken. Generated from `tools/speaker_notes.py`; edit that file, not this one.
 
 | Slide | Title | Full | Rushed | Clock at end |
 |---|---|---|---|---|
-| 1 | Title | 0:49 | 0:37 | 0:49 |
-| 2 | Agenda | 1:01 | 0:55 | 1:51 |
-| 3 | Motivation: verification is the bottleneck | 1:50 | 1:26 | 3:41 |
-| 4 | The Intel 8253 programmable interval timer | 1:44 | 1:20 | 5:25 |
-| 5 | Control word and the six modes | 1:54 | 1:47 | 7:19 |
-| 6 | Design under test: KF8253 | 1:57 | 1:46 | 9:16 |
-| 7 | Verification plan: 42 requirements | 1:37 | 1:05 | 10:53 |
-| 8 | Environment rules for a synchronous RTL | 1:41 | 1:21 | 12:34 |
-| 9 | Testbench architecture | 1:56 | 1:33 | 14:30 |
-| 10 | Top level: clock generation and reset | 1:19 | 1:05 | 15:49 |
-| 11 | Interface: pit_if | 1:12 | 1:04 | 17:02 |
-| 12 | Transaction class and constraints | 1:19 | 1:00 | 18:21 |
-| 13 | Constrained-random stimulus | 2:03 | 1:50 | 20:24 |
-| 14 | Drivers and monitors | 1:41 | 1:31 | 22:04 |
-| 15 | Reference model: written from the datasheet | 1:55 | 1:25 | 24:00 |
-| 16 | Scoreboard: self-checking | 1:28 | 1:18 | 25:27 |
-| 17 | SystemVerilog assertions: 16 checks bound to the RTL | 1:27 | 1:13 | 26:54 |
-| 18 | Functional coverage: 12 covergroups | 1:18 | 1:06 | 28:12 |
-| 19 | Tests: smoke, directed and random | 1:07 | 0:58 | 29:20 |
-| 20 | Handling known defects without hiding them | 1:15 | 0:58 | 30:35 |
-| 21 | Regression results (Synopsys VCS) | 1:19 | 1:01 | 31:54 |
-| 22 | Waveform: modes 0, 2 and 3 (t_smoke) | 1:24 | 1:11 | 33:18 |
-| 23 | Waveform: defect D-001 in mode 0 | 1:27 | 1:10 | 34:45 |
-| 24 | Coverage results | 1:22 | 1:12 | 36:07 |
-| 25 | Coverage closure: holes pointed at testbench bugs | 1:32 | 1:18 | 37:39 |
-| 26 | Findings: 5 RTL defects against the datasheet | 2:13 | 1:56 | 39:52 |
-| 27 | Measuring the testbench: 10 injected bugs | 1:56 | 1:31 | 41:48 |
-| 28 | Limitations | 1:17 | 1:00 | 43:05 |
-| 29 | Conclusion and future work | 1:30 | 1:05 | 44:35 |
-| 30 | Thank you | 0:10 | 0:10 | 44:44 |
+| 1 | Title | 0:52 | 0:39 | 0:52 |
+| 2 | Agenda | 1:01 | 0:55 | 1:53 |
+| 3 | Motivation: verification is the bottleneck | 1:50 | 1:26 | 3:43 |
+| 4 | The Intel 8253 programmable interval timer | 1:44 | 1:20 | 5:28 |
+| 5 | Control word and the six modes | 1:54 | 1:47 | 7:21 |
+| 6 | Design under test: KF8253 | 1:57 | 1:46 | 9:18 |
+| 7 | Verification plan: 42 requirements | 1:37 | 1:05 | 10:55 |
+| 8 | Environment rules for a synchronous RTL | 1:41 | 1:21 | 12:36 |
+| 9 | Testbench architecture | 1:56 | 1:33 | 14:32 |
+| 10 | Top level: clock generation and reset | 1:19 | 1:05 | 15:52 |
+| 11 | Interface: pit_if | 1:12 | 1:04 | 17:04 |
+| 12 | Transaction class and constraints | 1:19 | 1:00 | 18:23 |
+| 13 | Constrained-random stimulus | 2:03 | 1:50 | 20:26 |
+| 14 | Drivers and monitors | 1:41 | 1:31 | 22:06 |
+| 15 | Reference model: written from the datasheet | 1:55 | 1:25 | 24:02 |
+| 16 | Scoreboard: self-checking | 1:28 | 1:18 | 25:30 |
+| 17 | SystemVerilog assertions: 16 checks bound to the RTL | 1:27 | 1:13 | 26:56 |
+| 18 | Functional coverage: 12 covergroups | 1:18 | 1:06 | 28:15 |
+| 19 | Tests: smoke, directed and random | 1:07 | 0:58 | 29:22 |
+| 20 | Handling known defects without hiding them | 1:15 | 0:58 | 30:37 |
+| 21 | Regression results (Synopsys VCS) | 1:19 | 1:01 | 31:56 |
+| 22 | Waveform: modes 0, 2 and 3 (t_smoke) | 1:24 | 1:11 | 33:20 |
+| 23 | Waveform: defect D-001 in mode 0 | 1:27 | 1:10 | 34:47 |
+| 24 | Coverage results | 1:22 | 1:12 | 36:09 |
+| 25 | Coverage closure: holes pointed at testbench bugs | 1:32 | 1:18 | 37:42 |
+| 26 | Findings: 5 RTL defects against the datasheet | 2:13 | 1:56 | 39:54 |
+| 27 | Measuring the testbench: 10 injected bugs | 1:56 | 1:31 | 41:50 |
+| 28 | Limitations | 1:17 | 1:00 | 43:07 |
+| 29 | Conclusion and future work | 1:30 | 1:05 | 44:37 |
+| 30 | Thank you | 0:16 | 0:16 | 44:53 |
 
 ## 1. Title
-*About 0:49, rushed 0:37*
+*About 0:52, rushed 0:39*
 
-Good morning, everyone. Thank you for being here today.
+Good morning, everyone. Thank you, Professor Mahmoodi and Professor Jiang, for being here today.
 
 My name is Dharini Patel, and I'm finishing my master's in Electrical and Computer Engineering here at San Francisco State.
 
@@ -563,6 +563,10 @@ Q: Why does t_bus_decode show zero checks?
 
 A: It does its own address range checks inside the test, so it doesn't go through the scoreboard counters.
 
+Q: Why do you run a regression at all?
+
+A: No single test covers everything, and the 100 percent coverage is merged over all 14 runs. I run all of them after every change so nothing goes backwards. It also checks the expected failures: the five defect tests must say known-fail, and the break-model run must fail.
+
 
 ## 22. Waveform: modes 0, 2 and 3 (t_smoke)
 *About 1:24, rushed 1:11*
@@ -645,6 +649,10 @@ Q: What does assertion coverage mean here?
 
 A: That each of the 16 assertions was actually exercised during the runs, not just written.
 
+Q: Isn't 100 percent functional coverage too good to be true?
+
+A: It means every bin in my plan was hit, not that the design is perfect. It started at 95.9, and closing it exposed two bugs in my own testbench. Code coverage is still 96 to 98 percent, with every gap explained. And since coverage is only as good as the plan, I also measured the testbench with bug injection.
+
 
 ## 25. Coverage closure: holes pointed at testbench bugs
 *About 1:32, rushed 1:18*
@@ -694,6 +702,14 @@ Each row gives the datasheet rule with its page, what the design does instead, a
 *(skip if short)* Separately, I logged nine places where the datasheet is silent or unclear. Where there's no rule, the design can't be wrong, so I don't count those as defects. Each one has a written decision in my report.
 
 **If asked**
+
+Q: How did you find them?
+
+A: My model follows the datasheet, so they showed up as mismatches between the model and the RTL. For each one I went back to the datasheet text to decide who was wrong, wrote a small test with a passing control case, and logged the page and the RTL line.
+
+Q: Who decided how to handle the nine ambiguities?
+
+A: My advisor asked me to decide them myself. Each decision is written down in the report, in Appendix C.
 
 Q: Did you report these to the design's author?
 
@@ -777,11 +793,11 @@ So, to come back to the three questions.
 
 
 ## 30. Thank you
-*About 0:10, rushed 0:10*
+*About 0:16, rushed 0:16*
 
-That's the end of my presentation. Thank you very much for your time and attention.
+That's the end of my presentation. I'd like to thank Professor Mahmoodi and Professor Jiang for their guidance on this project.
 
-I'm happy to take any questions.
+Thank you very much for your time. I'm happy to take any questions.
 
 **If asked**
 
@@ -800,3 +816,7 @@ A: I don't have a commercial simulator license, and EDA Playground gives free ac
 Q: Can I see the code?
 
 A: Yes. Everything is in my git repository, with a saved log for every result.
+
+Q: Did you use any AI tools?
+
+A: Yes, my advisor said that was fine. I used an AI assistant to help with code and writing. I ran every simulation myself, and every number in the slides comes from a VCS log I can show.

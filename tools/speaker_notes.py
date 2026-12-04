@@ -21,7 +21,7 @@ WPM = 130
 SLIDES = [
 # ---------------------------------------------------------------- 1
 dict(title="Title", script="""
-Good morning, everyone. Thank you for being here today.
+Good morning, everyone. Thank you, Professor Mahmoodi and Professor Jiang, for being here today.
 My name is Dharini Patel, and I'm finishing my master's in Electrical and Computer Engineering here at San Francisco State.
 Today I'm presenting my ENGR 895 culminating project. The title is Coverage-Driven SystemVerilog Verification of the KF8253 Programmable Interval Timer.
 In simple words, I took an open-source copy of an Intel timer chip, and I built a testbench to check whether it really behaves the way Intel's datasheet says it should.
@@ -323,6 +323,8 @@ The smoke test, the bus decode test, the directed test, and all five random seed
 """, asked="""
 Q: Why does t_bus_decode show zero checks?
 A: It does its own address range checks inside the test, so it doesn't go through the scoreboard counters.
+Q: Why do you run a regression at all?
+A: No single test covers everything, and the 100 percent coverage is merged over all 14 runs. I run all of them after every change so nothing goes backwards. It also checks the expected failures: the five defect tests must say known-fail, and the break-model run must fail.
 """),
 
 # ---------------------------------------------------------------- 22
@@ -370,6 +372,8 @@ Q: Why isn't code coverage 100 percent?
 A: The rest is unreachable code. For example, default branches in case statements that already list every value. There are eight of these, waived with a reason each.
 Q: What does assertion coverage mean here?
 A: That each of the 16 assertions was actually exercised during the runs, not just written.
+Q: Isn't 100 percent functional coverage too good to be true?
+A: It means every bin in my plan was hit, not that the design is perfect. It started at 95.9, and closing it exposed two bugs in my own testbench. Code coverage is still 96 to 98 percent, with every gap explained. And since coverage is only as good as the plan, I also measured the testbench with bug injection.
 """),
 
 # ---------------------------------------------------------------- 25
@@ -399,6 +403,10 @@ Each row gives the datasheet rule with its page, what the design does instead, a
 [point at the bottom lines] Each defect is logged with the datasheet page and the RTL line, and each test has a passing control case next to it. That pins the defect down to the exact condition.
 ~ Separately, I logged nine places where the datasheet is silent or unclear. Where there's no rule, the design can't be wrong, so I don't count those as defects. Each one has a written decision in my report.
 """, asked="""
+Q: How did you find them?
+A: My model follows the datasheet, so they showed up as mismatches between the model and the RTL. For each one I went back to the datasheet text to decide who was wrong, wrote a small test with a passing control case, and logged the page and the RTL line.
+Q: Who decided how to handle the nine ambiguities?
+A: My advisor asked me to decide them myself. Each decision is written down in the report, in Appendix C.
 Q: Did you report these to the design's author?
 A: Not yet. It's the first item in my future work.
 Q: Which one is the most serious?
@@ -449,8 +457,8 @@ So, to come back to the three questions.
 
 # ---------------------------------------------------------------- 30
 dict(title="Thank you", script="""
-That's the end of my presentation. Thank you very much for your time and attention.
-I'm happy to take any questions.
+That's the end of my presentation. I'd like to thank Professor Mahmoodi and Professor Jiang for their guidance on this project.
+Thank you very much for your time. I'm happy to take any questions.
 """, asked="""
 Q: What was the hardest part?
 A: Getting the model and the design to agree on timing. The design is synchronous and the real chip isn't, so I had to work out from the datasheet which input timing is legal. That's where rules C1 to C7 came from.
@@ -460,6 +468,8 @@ Q: Why EDA Playground?
 A: I don't have a commercial simulator license, and EDA Playground gives free access to Synopsys VCS, with code and functional coverage.
 Q: Can I see the code?
 A: Yes. Everything is in my git repository, with a saved log for every result.
+Q: Did you use any AI tools?
+A: Yes, my advisor said that was fine. I used an AI assistant to help with code and writing. I ran every simulation myself, and every number in the slides comes from a VCS log I can show.
 """),
 ]
 
