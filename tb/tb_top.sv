@@ -78,12 +78,12 @@ module tb_top;
         $finish;
     end
 
-    // +DUMP writes dump.vcd for EPWave (pins and the top RTL level only, to keep it small).
+    // +DUMP writes dump.vcd for EPWave: the DUT pins and counter 0 internals, kept small.
+    // (VCS does not accept an interface instance as a $dumpvars scope.)
     initial begin
         if ($test$plusargs("DUMP")) begin
             $dumpfile("dump.vcd");
             $dumpvars(1, tb_top);
-            $dumpvars(1, tb_top.pif);
             $dumpvars(1, tb_top.dut);
             $dumpvars(1, tb_top.dut.u_KF8253_Counter_0);
         end
