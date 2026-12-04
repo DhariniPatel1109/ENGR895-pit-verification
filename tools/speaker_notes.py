@@ -559,6 +559,141 @@ def write_markdown(path):
     Path(path).write_text("\n".join(md), encoding="utf-8")
 
 
+def write_docx(path):
+    """Word version of the script: one slide per page, cues in gray, optional lines marked."""
+    from docx import Document
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt, RGBColor
+
+    teal, amber = RGBColor(0x00, 0x67, 0x47), RGBColor(0xB4, 0x53, 0x09)
+    gray, text_c = RGBColor(0x6B, 0x72, 0x80), RGBColor(0x22, 0x22, 0x22)
+
+    doc = Document()
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Inches(8.5), Inches(11)
+    for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+        setattr(sec, side, Inches(1))
+
+    normal = doc.styles["Normal"]
+    normal.font.name, normal.font.size, normal.font.color.rgb = "Arial", Pt(12), text_c
+    normal.element.rPr.rFonts.set(qn("w:eastAsia"), "Arial")
+    normal.paragraph_format.space_after = Pt(8)
+    normal.paragraph_format.line_spacing = 1.2
+    for name, size, color in (("Title", 24, teal), ("Heading 1", 18, teal), ("Heading 2", 13, amber)):
+        st = doc.styles[name]
+        st.font.name, st.font.size, st.font.bold, st.font.color.rgb = "Arial", Pt(size), True, color
+        st.element.rPr.rFonts.set(qn("w:asciiTheme"), "")
+        st.paragraph_format.space_before = Pt(0 if name != "Heading 2" else 12)
+        st.paragraph_format.space_after = Pt(6)
+        st.paragraph_format.keep_with_next = True
+
+    # footer: page number
+    fp = sec.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = fp.add_run("KF8253 defense script  |  page ")
+    r.font.size, r.font.color.rgb = Pt(9), gray
+    run = fp.add_run()
+    run.font.size, run.font.color.rgb = Pt(9), gray
+    for tag, txt in (("begin", None), (None, "PAGE"), ("end", None)):
+        if tag:
+            el = OxmlElement("w:fldChar")
+            el.set(qn("w:fldCharType"), tag)
+        else:
+            el = OxmlElement("w:instrText")
+            el.set(qn("xml:space"), "preserve")
+            el.text = txt
+        run._r.append(el)
+
+    def spoken(par, line):
+        """Add a line to a paragraph, with [cues] in gray italic."""
+        pos = 0
+        for m in re.finditer(r"\[[^\]]*\]", line):
+            if m.start() > pos:
+                par.add_run(line[pos:m.start()])
+            cue = par.add_run(m.group(0))
+            cue.italic, cue.font.color.rgb, cue.font.size = True, gray, Pt(10.5)
+            pos = m.end()
+        if pos < len(line):
+            par.add_run(line[pos:])
+
+    t = timing()
+    total_f = sum(x for x, _ in t) / WPM
+    total_c = sum(y for _, y in t) / WPM
+
+    doc.add_paragraph("KF8253 Defense: Speaker Script", style="Title")
+    p = doc.add_paragraph()
+    p.add_run("Coverage-Driven SystemVerilog Verification of the KF8253 Programmable Interval "
+              "Timer").italic = True
+    p = doc.add_paragraph()
+    p.add_run("Timing: ").bold = True
+    p.add_run(f"full talk about {_mmss(total_f)}, rushed about {_mmss(total_c)}, read at {WPM} "
+              "words per minute. Slide changes and pauses add a few minutes.")
+    doc.add_paragraph("How to read it", style="Heading 2")
+    for label, desc in (
+            ("Plain text", "say it."),
+            ("[gray brackets]", "a cue, such as where to point. Don't say it."),
+            ("SKIP IF SHORT", "optional detail. Leave it out when you're behind time."),
+            ("If asked", "answers for questions. Not part of the timed talk.")):
+        p = doc.add_paragraph()
+        r = p.add_run(label + "  ")
+        r.bold = True
+        if label.startswith("["):
+            r.italic, r.font.color.rgb = True, gray
+        elif label == "SKIP IF SHORT":
+            r.font.color.rgb = amber
+        p.add_run(desc)
+
+    doc.add_paragraph("Timing per slide", style="Heading 2")
+    tbl = doc.add_table(rows=1, cols=5)
+    tbl.style = "Light Grid Accent 1"
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for cell, h in zip(tbl.rows[0].cells, ("Slide", "Title", "Full", "Rushed", "Clock at end")):
+        cell.text = h
+    cf = 0.0
+    for i, (sl, (f, c)) in enumerate(zip(SLIDES, t), 1):
+        cf += f / WPM
+        row = tbl.add_row().cells
+        for cell, v in zip(row, (str(i), sl["title"], _mmss(f / WPM), _mmss(c / WPM), _mmss(cf))):
+            cell.text = v
+    for row in tbl.rows:
+        for cell, w in zip(row.cells, (0.6, 3.6, 0.75, 0.75, 0.9)):
+            cell.width = Inches(w)
+            for par in cell.paragraphs:
+                par.paragraph_format.space_after = Pt(0)
+                for rn in par.runs:
+                    rn.font.size = Pt(10)
+
+    cf = 0.0
+    for i, (sl, (f, c)) in enumerate(zip(SLIDES, t), 1):
+        cf += f / WPM
+        h = doc.add_paragraph(f"Slide {i}. {sl['title']}", style="Heading 1")
+        h.paragraph_format.page_break_before = True
+        p = doc.add_paragraph()
+        r = p.add_run(f"About {_mmss(f / WPM)}  |  rushed {_mmss(c / WPM)}  |  "
+                      f"clock at end of slide {_mmss(cf)}")
+        r.italic, r.font.size, r.font.color.rgb = True, Pt(10), gray
+        for ln in _lines(sl["script"]):
+            p = doc.add_paragraph()
+            if ln.startswith("~"):
+                tag = p.add_run("SKIP IF SHORT  ")
+                tag.bold, tag.font.size, tag.font.color.rgb = True, Pt(9), amber
+                ln = ln[1:].strip()
+            spoken(p, ln)
+        if sl["asked"].strip():
+            doc.add_paragraph("If asked", style="Heading 2")
+            for ln in _lines(sl["asked"]):
+                p = doc.add_paragraph()
+                if ln.startswith("Q:"):
+                    p.add_run(ln).bold = True
+                    p.paragraph_format.space_after = Pt(2)
+                else:
+                    p.add_run(ln)
+    doc.save(path)
+
+
 if __name__ == "__main__":
     t = timing()
     for i, (sl, (f, c)) in enumerate(zip(SLIDES, t), 1):
@@ -568,3 +703,5 @@ if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "docs" / "presentation" / "KF8253_script.md"
     write_markdown(out)
     print(f"wrote {out}")
+    write_docx(out.with_suffix(".docx"))
+    print(f"wrote {out.with_suffix('.docx')}")
