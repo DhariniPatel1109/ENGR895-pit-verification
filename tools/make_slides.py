@@ -1217,19 +1217,32 @@ The scoreboard compared every one of these OUT edges with the model: 251 checks,
 
 # ================================================================= 29 waveform 2
 s = new_slide("Waveform: defect D-001 in mode 0", kicker="Rubric: simulation waveform")
-placeholder(s, L, TOP, Inches(8.4), Inches(4.95), "Paste EPWave screenshot here\n"
-            "(run_wave.bash, TEST=t_mode0_after_tc)")
-bullets(s, L + Inches(8.8), TOP, Inches(3.3), Inches(5), [
-    "Mode 0, count N = 3, 12 CLKs",
-    "Datasheet: after terminal count the counter **keeps decrementing**",
-    "RTL: count **stops at 0**",
-    "Readback: RTL 0000, datasheet expects FFF8",
-], size=14, gap=10)
+text(s, L, TOP - Inches(0.05), CW, Inches(0.35), "t_mode0_after_tc: mode 0, count 3, 12 counter clocks",
+     size=13, color=TEAL, bold=True)
+s.shapes.add_picture(str(IMG / "wave_d001.png"), L, TOP + Inches(0.3), width=CW)
+scale = 12.1 / 1674
+tag = box(s, L + Inches(1000 * scale), TOP + Inches(0.3 + 113 * scale), Inches(3.6), Inches(0.24),
+          fill=RGBColor(0x00, 0x00, 0x00))
+text(s, L + Inches(1000 * scale), TOP + Inches(0.3 + 111 * scale), Inches(3.6), Inches(0.26),
+     "<- stays at 0 (datasheet: 65535, 65534, ...)", size=11,
+     color=RGBColor(0xFB, 0xBF, 0x24), bold=True)
+callout(s, L, TOP + Inches(2.15), Inches(5.9), Inches(1.75), "Datasheet, p. 1-310",
+        "Mode 0: after terminal count, OUT goes high and \"the counter continues to decrement\". "
+        "After 12 clocks a read should return FFF8.", fill=TEAL_LIGHT, color=TEAL, size=14)
+callout(s, L + Inches(6.2), TOP + Inches(2.15), Inches(5.9), Inches(1.75), "KF8253 RTL",
+        "OUT goes high correctly, but the count stops at 0 and a read returns 0000. "
+        "RTL: KF8253_Counter.sv lines 302-303.", size=14)
+code(s, L, TOP + Inches(4.1), CW, Inches(0.55), """
+t_mode0_after_tc      [TEST] KNOWN-FAIL D-001 reproduced        [SB] checks=14 mismatches=2 sva_errors=0
+""", size=12)
 notes(s, """
-This waveform shows the first defect. Mode 0 with a count of 3. OUT goes high at terminal
-count, which is correct. But the datasheet says the counter keeps decrementing after terminal
-count, so after 12 clocks a read should return FFF8. The RTL's count sticks at zero, and the
-read returns 0000.
+This is the first defect, in EPWave. The CPU writes the control word for mode 0 and then a count
+of 3. The count loads and goes 3, 2, 1, 0, and OUT goes high at terminal count. That part is
+correct.
+But look at the count after that: it stays at 0 while the counter clock keeps running. The
+datasheet, page 1-310, says the counter continues to decrement after terminal count, so it
+should wrap to 65535, 65534 and so on, and a read after 12 clocks should return FFF8. The RTL
+returns 0000. The scoreboard flags it, and the test reports KNOWN-FAIL D-001.
 """)
 
 # ================================================================= 30 coverage results
