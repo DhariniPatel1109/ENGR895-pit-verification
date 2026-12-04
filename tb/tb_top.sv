@@ -7,7 +7,8 @@
 //
 // tb_top
 // Plusargs: +TEST=<name> (default t_smoke), +SEED=<n> (default 1), +ITERS=<n> for t_random,
-// +BREAK_MODEL to add 1 to every model load and prove the scoreboard fires.
+// +BREAK_MODEL to add 1 to every model load and prove the scoreboard fires, +DUMP to write
+// dump.vcd for EPWave.
 //
 // Tests: t_smoke and its scenarios (t_mode0 ...), t_bus_decode, t_random, t_directed and
 // its scenarios (see tests/t_directed.svh).
@@ -75,6 +76,17 @@ module tb_top;
 
         test.run();
         $finish;
+    end
+
+    // +DUMP writes dump.vcd for EPWave (pins and the top RTL level only, to keep it small).
+    initial begin
+        if ($test$plusargs("DUMP")) begin
+            $dumpfile("dump.vcd");
+            $dumpvars(1, tb_top);
+            $dumpvars(1, tb_top.pif);
+            $dumpvars(1, tb_top.dut);
+            $dumpvars(1, tb_top.dut.u_KF8253_Counter_0);
+        end
     end
 
     // t_count_max runs 75,000 counter clocks, about 3 ms; everything else is far shorter.
