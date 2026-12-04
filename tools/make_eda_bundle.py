@@ -11,7 +11,7 @@ Writes, flat in out_dir, every file EDA Playground needs:
                 design.sv line N + 116.
   testbench.sv  tb/tb_top.sv
   <one file per testbench tab>, named by base name, as listed in files.txt
-  run.bash, run_mutants.bash  with Unix line endings
+  run.bash, run_mutants.bash, run_wave.bash  with Unix line endings
 
 Also writes eda/design.sv in the repo, so the design file can be copied straight from
 GitHub if this script is not at hand.
@@ -29,7 +29,7 @@ TABS = [
     "tb/pit_env.svh", "tb/tests/t_bus_decode.svh", "tb/tests/t_smoke.svh",
     "tb/tests/t_directed.svh", "tb/tests/t_random.svh", "tb/sva/pit_assertions.sv",
 ]
-SCRIPTS = ["run.bash", "run_mutants.bash"]
+SCRIPTS = ["run.bash", "run_mutants.bash", "run_wave.bash"]
 
 
 def read(rel):

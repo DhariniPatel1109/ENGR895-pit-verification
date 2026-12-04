@@ -38,3 +38,6 @@ run.bash
 
 # Bug-injection study: paste into the run.bash box instead of run.bash
 run_mutants.bash
+
+# Waveforms for EPWave: paste into the run.bash box and tick "Open EPWave after run"
+run_wave.bash
