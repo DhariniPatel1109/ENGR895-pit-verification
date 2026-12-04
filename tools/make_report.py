@@ -445,6 +445,7 @@ while i < len(lines):
         continue
     if s.startswith("- "):
         p = doc.add_paragraph(style="List Bullet")
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         inline(p, s[2:])
         i += 1
         continue
@@ -455,6 +456,7 @@ while i < len(lines):
         p.paragraph_format.left_indent = Inches(0.35)
         p.paragraph_format.first_line_indent = Inches(-0.25)
         p.paragraph_format.space_after = Pt(4)
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         inline(p, f"{num}.\t{rest}")
         p.paragraph_format.tab_stops.add_tab_stop(Inches(0.35))
         i += 1
@@ -468,7 +470,9 @@ while i < len(lines):
         i += 1
     p = doc.add_paragraph()
     inline(p, " ".join(buf))
-    if buf[0].startswith("["):          # reference list entry: hanging indent
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if buf[0].startswith("["):          # reference list entry: hanging indent, left aligned
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.left_indent = Inches(0.45)
         p.paragraph_format.first_line_indent = Inches(-0.45)
         p.paragraph_format.line_spacing = 1.15
