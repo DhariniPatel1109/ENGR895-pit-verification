@@ -86,7 +86,7 @@ to 6 cover the verification plan, the testbench and the tool flow. Section 7 giv
 results, including waveforms, and Section 8 discusses them and their limits. Section 9 maps
 the work to the course rubric, and Section 10 concludes. The appendices hold the full
 requirements table, the coverage waivers, the datasheet ambiguities, the steps to reproduce
-the results, the source listings and the regression log.
+the results, the source files with key excerpts, and the regression log.
 
 # 2. Background and related work
 
@@ -184,9 +184,10 @@ synchronous design, and internal signal names for binding assertions.
 Some situations are not covered by the datasheet at all. In those cases the RTL cannot be
 wrong, so I did not count them as defects. I logged nine of them (A-001 to A-009). Examples
 are the state after reset (the 8253 has no reset pin), BCD counts with digits above 9, and RD
-and WR low at the same time. Each one has a recorded decision. Either the random stimulus
-avoids the case, a directed test records what the RTL does, or the RTL's behaviour is
-accepted as a design choice. Appendix C lists all nine.
+and WR low at the same time. My advisor asked me to decide how to handle these myself, and
+each one has a recorded decision. Either the random stimulus avoids the case, a directed test
+records what the RTL does, or the RTL's behaviour is accepted as a design choice. Appendix C
+lists all nine.
 
 # 4. Verification plan
 
@@ -295,50 +296,65 @@ which gives every value its own weight, and counts of 1 and 2 almost never appea
 
 ## 5.4 Reference model
 
-The reference model is a plain class with one instance per counter. The scoreboard steps it
-on every edge of that counter's clock, and each rule in the code is commented with its
-datasheet page. Three decisions in the model affected the results.
-
-The first is count loading. A written count is loaded only after a rising edge and then a
-falling edge of CLK (p. 1-310). In modes 2 and 3 a new count waits for the next period, and
-in modes 1 and 5 it waits for the next gate trigger.
-
-The second is gate sampling. The datasheet specifies gate setup and hold times relative to
-the rising edge of CLK (tGS, tGH). The model therefore samples GATE only on CLK rising edges,
-and treats a high sample after a low one as the rising edge in Fig. 6. My first version
-reacted to any gate edge. That produced false mismatches for gate pulses that no CLK edge
-could see, and since such pulses are illegal input, this led to constraint C7.
-
-The third is undefined reads. The datasheet says a read before the loading clock edge "may
-yield invalid data" (p. 1-310). The model marks these reads, and any read before the first
-load, as not checkable rather than guessing a value.
+The reference model predicts what the DUT should do. It is a plain class with one instance
+per counter, and the scoreboard steps it on every edge of that counter's clock. Each rule in
+the code is commented with its datasheet page.
 
 The model keeps the count as a number from 1 to 65,536 (1 to 10,000 in BCD) and converts it
 to register bits only when there is a read. This keeps the BCD arithmetic out of the counting
-logic.
+logic. Table 4 lists the three modelling decisions that affected the results.
+
+| Topic | Datasheet rule | What the model does |
+|---|---|---|
+| Count loading | A count loads after a CLK rising edge and then a falling edge (p. 1-310) | Loads on that falling edge; in modes 2 and 3 the new count waits for the next period, in modes 1 and 5 for the next gate trigger |
+| Gate sampling | Gate setup and hold are timed to the CLK rising edge (tGS, tGH, p. 1-316) | Samples GATE only on CLK rising edges; a high sample after a low one is a gate rising edge |
+| Undefined reads | A read before the loading clock edge "may yield invalid data" (p. 1-310) | Marks the read as not checkable instead of guessing a value |
+
+*Table 4. Reference model decisions.*
+
+The gate sampling rule came from a mistake. My first version reacted to any gate edge, and
+it reported false mismatches for gate pulses that no CLK edge could see. Since those pulses
+are illegal input, the fix was constraint C7 together with the sampling rule above.
 
 ## 5.5 Scoreboard
 
-The scoreboard runs on the falling edge of the system clock, after both monitors have
-sampled. It steps the matching model on every CLK edge, compares OUT on every falling edge,
-and compares every read whose value the datasheet defines. Tests that reproduce a known
-defect tag their mismatches with the defect ID, so their log line reads
-`KNOWN-FAIL D-00x reproduced` instead of a plain failure. A `+BREAK_MODEL` switch adds one to
-every count the model loads. That run has to fail, and it is how I confirmed that the
-comparison actually fires.
+The scoreboard compares the DUT with the model. It runs on the falling edge of the system
+clock, after both monitors have sampled, and makes two kinds of check. On every counter clock
+falling edge it compares OUT for all three counters. On every read it compares the returned
+byte, whenever the datasheet defines its value.
+
+Two features make the results easier to trust. Tests that reproduce a known defect tag their
+mismatches with the defect ID, so their log line reads `KNOWN-FAIL D-00x reproduced` instead
+of a plain failure. A `+BREAK_MODEL` switch adds one to every count the model loads. That run
+has to fail, and it is how I confirmed that the comparison actually fires.
 
 ## 5.6 Assertions
 
-Five assertions on the top level check the bus. They check that RD and WR never overlap,
-that a read at the control address and an idle bus change nothing, that CS high blocks every
-access, and that SC = 11 reaches no counter. The other eleven are bound to every counter
-instance. They cover the reset state, control registers changing only on their own control
-word, the latch command leaving the mode unchanged, mode 0 OUT staying low before terminal
-count, modes 1 and 5 starting only on a gate edge, mode 2 OUT being low for one clock and
-forced high by a low gate, mode 3 half-period lengths, and the one-clock strobes of modes 4
-and 5. Some assertions read RTL-internal state such as the count and the mode register,
-because terminal count only exists inside the RTL. The expected behaviour in each one still
-comes from the datasheet.
+The 16 assertions are a second check that does not depend on the model. Five are bound to the
+top level and eleven to every counter instance (Table 5). Some of them read RTL-internal
+state such as the count and the mode register, because terminal count only exists inside the
+RTL. The expected behaviour in each one still comes from the datasheet.
+
+| Assertion | Bound to | Checks | Req. |
+|---|---|---|---|
+| `a_bus_no_rd_wr_overlap` | top | RD and WR are never low together | C3 |
+| `a_bus_ctrl_read_noop` | top | A read at the control address changes nothing | R3 |
+| `a_bus_cs_blocks_access` | top | With CS high, no read or write takes effect | R4 |
+| `a_bus_idle_noop` | top | An idle bus changes nothing | R6 |
+| `a_ctrl_illegal_sc_noeffect` | top | SC = 11 reaches no counter | R8 |
+| `a_rst_out_state` | each counter | OUT low and mode 0 after reset | R42 |
+| `a_ctrl_own_write_only` | each counter | Control registers change only on the counter's own control word | R7 |
+| `a_ctrl_latch_keeps_mode` | each counter | The latch command does not change the mode | R38 |
+| `a_m0_out_low_before_tc` | each counter | Mode 0 OUT stays low until terminal count | R18 |
+| `a_m1_gate_edge_only` | each counter | Mode 1 starts only on a gate rising edge | R21, R33 |
+| `a_m2_low_one_clk` | each counter | Mode 2 OUT is low for exactly one CLK | R23 |
+| `a_m2_gate_low_out_high` | each counter | In mode 2, gate low forces OUT high | R25 |
+| `a_m3_duration` | each counter | Mode 3 half periods have the datasheet length | R26, R27 |
+| `a_m4_strobe_one_clk` | each counter | The mode 4 strobe lasts one CLK | R29 |
+| `a_m5_gate_edge_only` | each counter | Mode 5 starts only on a gate rising edge | R31, R33 |
+| `a_m5_strobe_one_clk` | each counter | The mode 5 strobe lasts one CLK | R31 |
+
+*Table 5. The 16 assertions.*
 
 ## 5.7 Tests and handling of known defects
 
@@ -381,7 +397,7 @@ with `uvm_test`.
 | `run_wave.bash` | One test with `+DUMP`, writing `dump.vcd` for EPWave (Section 7.2) |
 | `tools/make_eda_bundle.py` | Rebuilds every EDA Playground file from the repository |
 
-*Table 4. Tools and scripts.*
+*Table 6. Tools and scripts.*
 
 There is no commercial simulator on my machine, so every VCS run meant copying files into
 EDA Playground by hand. To avoid wasting those runs, I first cross-checked the reference
@@ -408,7 +424,7 @@ regression log.
 | 5 known-defect tests | KNOWN-FAIL, each defect reproduced | 80 in total | 1 (expected, D-005) |
 | `+BREAK_MODEL` | FAIL, 85 mismatches | 251 | 0 |
 
-*Table 5. Final regression (`results/eda_regression_2026-11-21_closure.log`).*
+*Table 7. Final regression (`results/eda_regression_2026-11-21_closure.log`).*
 
 Each of the 14 runs gave its expected result. The passing runs made about 124,000 scoreboard
 comparisons without a mismatch, and the only assertion failure was the expected one in the
@@ -447,7 +463,7 @@ and the test reports `KNOWN-FAIL D-001 reproduced`.
 | D-004 | A gate pulse meeting tGW, tGS and tGH is recognised (p. 1-316) | A 160 ns mode 1 trigger pulse around the CLK rise, gone before the fall, is missed | `KF8253_Counter.sv:222-234` |
 | D-005 | Modes 1 and 5 react to a gate rising edge only (pp. 1-310, 1-311) | With the gate high since reset and no CLK before the load, mode 1 fires with no edge | `KF8253_Counter.sv:224, 234` |
 
-*Table 6. RTL defects against the Intel 8253 datasheet (`docs/defect_log.md`).*
+*Table 8. RTL defects against the Intel 8253 datasheet (`docs/defect_log.md`).*
 
 Each defect was first found on Verilator and confirmed with a small probe
 (`results/defect_probe_2026-11-01.log`). Each one now has its own directed test on VCS. Every defect test also contains a
@@ -465,7 +481,7 @@ condition. D-005 is also caught by the assertion `a_m1_gate_edge_only`.
 | `KF8253_Control_Logic` condition | 96.61% | 100.00% |
 | `KF8253_Counter` line / condition / toggle / branch | 97.84 / 98.79 / 96.32 / 96.62 | 98.28 / 99.39 / 98.77 / 97.30 |
 
-*Table 7. Coverage before and after closure (merged over the 14 runs, `urg`).*
+*Table 9. Coverage before and after closure (merged over the 14 runs, `urg`).*
 
 ![Figure 6. Coverage before and after closure. The axis starts at 90%.](img/fig_coverage.png|5.6)
 
@@ -511,7 +527,7 @@ test in the detection set.
 | M9 | Mode 4 strobe stays low after terminal count | | ✓ | ✓ | ✓ | Scoreboard, `a_m4_strobe_one_clk` |
 | M10 | Mode 0 low gate no longer stops counting | | ✓ | ✓ | ✓ | Scoreboard |
 
-*Table 8. Fault detection (`results/eda_bug_injection_2026-11-21.log`). ✓ marks the runs that caught the fault.*
+*Table 10. Fault detection (`results/eda_bug_injection_2026-11-21.log`). ✓ marks the runs that caught the fault.*
 
 All ten faults were detected. The directed test caught all ten, each random seed caught
 nine, and the smoke test caught five. Assertions caught three of them (M2, M3 and M9)
@@ -577,12 +593,11 @@ The biggest risk is that I wrote both the model and the tests from my own readin
 datasheet, so one misreading could affect both in the same way. The cross-check against the
 DUT, the control cases in the defect tests and the `+BREAK_MODEL` run reduce this risk, but
 they do not remove it. The per-counter assertions also read RTL-internal signals, so they
-depend on the structure of the RTL. Finally, the decisions on the nine datasheet ambiguities
-are mine, and they are listed in Appendix C for review.
+depend on the structure of the RTL.
 
 # 9. Course rubric compliance
 
-Table 9 maps each item of the course verification rubric to the section where it is
+Table 11 maps each item of the course verification rubric to the section where it is
 addressed.
 
 | Rubric item | How it is satisfied | Section |
@@ -597,7 +612,7 @@ addressed.
 | Coverage collected, at least 90% | 100% functional, 100% assertion, code coverage above 97% with waivers | 7.4 |
 | Simulation waveform | EPWave captures of modes 0, 2 and 3 and of defect D-001 | 7.2 |
 
-*Table 9. Rubric compliance.*
+*Table 11. Rubric compliance.*
 
 # 10. Conclusion and future work
 
@@ -696,10 +711,12 @@ not meet.
 3. For waveforms, paste `run_wave.bash` instead, tick "Open EPWave after run", and set `TEST` to the scenario, for example `t_smoke` or `t_mode0_after_tc`.
 4. For the fault-injection study, paste `run_mutants.bash` and run it in batches of about four faults.
 
-# Appendix E. Source code listings
+# Appendix E. Source files and key excerpts
 
-The design and testbench sources follow in the compile order of `files.txt`. The design
-files under `dut/` are the unmodified KF8253 sources [2].
+The complete design and testbench files are submitted with this report and are also in the
+project repository, https://github.com/DhariniPatel1109/ENGR895-pit-verification. Table E1
+lists every file in compile order, and the excerpts below show the parts discussed most in
+the report. The design files under `dut/` are the unmodified KF8253 sources [2].
 
 [[SOURCES]]
 
