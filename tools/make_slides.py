@@ -355,50 +355,24 @@ stat(s, L + Inches(4.2), TOP + Inches(0.1), Inches(3.7), Inches(2.0), "Most",
      "respins trace back to logic or functional flaws")
 stat(s, L + Inches(8.4), TOP + Inches(0.1), Inches(3.7), Inches(2.0), "Coverage",
      "says what the stimulus reached, not whether a bug would be noticed")
-bullets(s, L, TOP + Inches(2.5), CW, Inches(3), [
-    "**Industry answer:** coverage-driven verification. Constrained-random stimulus, a "
-    "self-checking scoreboard, assertions, and functional coverage that says when testing is done.",
-    "**The gap:** 100% coverage only means every planned case happened. A testbench with weak "
-    "checks can hit 100% and still miss bugs.",
-    "**This project:** build a coverage-driven testbench, then measure it a second way by "
-    "injecting bugs into the RTL and checking that the testbench catches them.",
-], size=18, gap=12)
+bullets(s, L, TOP + Inches(2.4), CW, Inches(3), [
+    "**Industry answer:** coverage-driven verification. But 100% coverage only means every "
+    "planned case happened; a testbench with weak checks can hit 100% and still miss bugs.",
+    "**This project answers three questions:**",
+    ("**Q1** Can a hand-built testbench reach coverage closure with free, browser-based tools?", 1),
+    ("**Q2** Does the RTL match the Intel datasheet, and can each difference be reproduced?", 1),
+    ("**Q3** How good is the testbench at catching bugs, measured separately from coverage?", 1),
+], size=17, gap=8)
 notes(s, """
 Why does this matter? The 2024 Wilson Research Group study found only 14 percent of chip
 projects got working first silicon, the lowest in over twenty years, and most respins come
 from functional bugs. That is what simulation-based verification is meant to catch.
 The standard approach is coverage-driven verification. But coverage has a blind spot: it tells
 you the stimulus reached a case, not that your checker would notice a wrong answer there.
-So in this project I measure the testbench two ways: coverage, and bug injection.
-""")
-
-# ================================================================= 4 goals
-s = new_slide("Project goals: three questions")
-qs = [
-    ("Q1", "Can a hand-built, spec-driven SystemVerilog testbench verify this design to "
-           "coverage closure with free, browser-based tools?", "Yes: 100% functional coverage on VCS"),
-    ("Q2", "Does the RTL match the Intel datasheet? Where it doesn't, can each difference be "
-           "reproduced and documented?", "5 defects, each with its own test"),
-    ("Q3", "How good is the testbench at catching bugs, measured separately from coverage?",
-     "10 of 10 injected bugs caught"),
-]
-for i, (q, body, ans) in enumerate(qs):
-    y = TOP + Inches(0.1) + Inches(1.6) * i
-    box(s, L, y, CW, Inches(1.4), fill=WHITE, line=BORDER, shape=MSO_SHAPE.ROUNDED_RECTANGLE
-        ).adjustments[0] = 0.08
-    box(s, L, y, Inches(1.1), Inches(1.4), fill=TEAL, shape=MSO_SHAPE.ROUNDED_RECTANGLE
-        ).adjustments[0] = 0.08
-    text(s, L, y + Inches(0.42), Inches(1.1), Inches(0.6), q, size=26, color=WHITE, bold=True,
-         align=PP_ALIGN.CENTER)
-    text(s, L + Inches(1.35), y + Inches(0.15), Inches(7.2), Inches(1.2), body, size=17)
-    text(s, L + Inches(8.7), y + Inches(0.15), Inches(3.3), Inches(1.1), ans, size=16,
-         color=TEAL, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, """
-The project answers three questions. First, can I verify this design to coverage closure with
-a hand-built testbench and free tools: EDA Playground with Synopsys VCS. Second, does the RTL
-actually match the Intel datasheet, and where it doesn't, can I prove it with a test. Third,
-how good is my testbench, measured independently of coverage. The answers are on the right,
-and the rest of the talk shows the evidence for each.
+So the project answers three questions. One: can I reach coverage closure with a hand-built
+testbench and free tools, EDA Playground with Synopsys VCS. Two: does the RTL match the Intel
+datasheet, and where it doesn't, can I prove it with a test. Three: how good is my testbench,
+measured with bug injection, separately from coverage. I'll answer all three at the end.
 """)
 
 # ================================================================= 5 8253
@@ -478,45 +452,22 @@ bullets(s, L, TOP + Inches(2.3), Inches(6.0), Inches(3), [
 ], size=16, gap=10)
 callout(s, L + Inches(6.5), TOP, Inches(5.6), Inches(2.4), "Key difference from the real chip",
         "The 8253 is asynchronous. KF8253 is fully synchronous: one system clock samples "
-        "every input, including each counter's CLK and GATE, on its falling edge.")
-callout(s, L + Inches(6.5), TOP + Inches(2.7), Inches(5.6), Inches(2.3), "What that means for "
-        "the testbench", "The system clock must run well above the counter clocks, and some "
-        "input timing the real chip accepts is not seen by the RTL. These became environment "
-        "rules C1 to C7.", fill=TEAL_LIGHT, color=TEAL)
+        "every input, including each counter's CLK and GATE. So the stimulus follows "
+        "environment rules C1 to C7.")
+callout(s, L + Inches(6.5), TOP + Inches(2.7), Inches(5.6), Inches(2.3), "The datasheet is the "
+        "specification", "A model written from the RTL copies its bugs and always passes. Every "
+        "expected value comes from the Intel datasheet, with page numbers; the RTL gives only "
+        "port and signal names.", fill=TEAL_LIGHT, color=TEAL)
 notes(s, """
 The design is KF8253, an open-source SystemVerilog clone, about 810 lines in three modules.
 I kept it unmodified the whole time; every check attaches from outside with bind.
 The important architectural difference: the real 8253 is asynchronous, but KF8253 samples
 everything, including the counter clock and gate, on a system clock. So the testbench needs
 some rules the real chip doesn't, which I'll show in two slides.
-""")
-
-# ================================================================= 8 datasheet is the spec
-s = new_slide("Why the datasheet, not the RTL, is the specification")
-node(s, L, TOP + Inches(0.3), Inches(3.2), Inches(1.3), "Intel 8253 datasheet",
-     fill=TEAL_LIGHT, sub="pp. 1-307 to 1-317")
-node(s, L + Inches(4.4), TOP, Inches(3.2), Inches(0.9), "Reference model")
-node(s, L + Inches(4.4), TOP + Inches(1.0), Inches(3.2), Inches(0.9), "Assertions + coverage")
-node(s, L + Inches(8.8), TOP + Inches(0.3), Inches(3.2), Inches(1.3), "KF8253 RTL",
-     fill=AMBER_LIGHT, line=AMBER, sub="checked, never trusted")
-arrow(s, L + Inches(3.2), TOP + Inches(0.95), L + Inches(4.4), TOP + Inches(0.45))
-arrow(s, L + Inches(3.2), TOP + Inches(0.95), L + Inches(4.4), TOP + Inches(1.45))
-arrow(s, L + Inches(7.6), TOP + Inches(0.45), L + Inches(8.8), TOP + Inches(0.95))
-arrow(s, L + Inches(7.6), TOP + Inches(1.45), L + Inches(8.8), TOP + Inches(0.95))
-bullets(s, L, TOP + Inches(2.4), CW, Inches(3), [
-    "A model written from the RTL copies the RTL's bugs, and the comparison always passes.",
-    "So every expected value comes from the datasheet, each rule commented with its page number.",
-    "The RTL is used only for what the datasheet can't give: port names, the sampling edge, and "
-    "internal signal names for binding assertions.",
-    "**Result:** all five RTL defects in this project were found because the model followed the "
-    "datasheet.",
-], size=17, gap=10)
-notes(s, """
-This is the most important decision in the project. If I had written the reference model by
+And the most important decision in the project: if I had written the reference model by
 reading the RTL, I would copy its bugs, and every comparison would pass. So the model, the
 assertions and the coverage all come from the Intel datasheet, with page numbers in the code
-comments. I use the RTL only for things the datasheet can't tell me, like port names.
-This is exactly why the testbench found five real defects.
+comments. That is exactly why the testbench found five real defects.
 """)
 
 # ================================================================= 9 verification plan
@@ -605,8 +556,9 @@ arrow(s, L + Inches(6.7), y0 + Inches(4.3), L + Inches(9.6), y0 + Inches(2.7))
 arrow(s, L + Inches(10.8), y0 + Inches(1.6), L + Inches(10.8), y0 + Inches(1.0))
 arrow(s, L + Inches(10.8), y0 + Inches(2.9), L + Inches(10.8), y0 + Inches(3.5))
 arrow(s, L + Inches(8.05), y0 + Inches(3.85), L + Inches(8.05), y0 + Inches(2.9), color=AMBER)
-text(s, L, y0 + Inches(4.85), CW, Inches(0.4), "Monitors rebuild everything from pins only. "
-     "Mailboxes connect monitors to the scoreboard.", size=13, color=MUTED, italic=True)
+text(s, L, y0 + Inches(4.85), CW, Inches(0.4), "Monitors rebuild everything from pins only; "
+     "mailboxes connect them to the scoreboard.  About 2,860 lines of testbench for 810 lines "
+     "of RTL.", size=13, color=MUTED, italic=True)
 notes(s, """
 Here is the whole testbench. The test creates stimulus. The bus driver runs the CPU bus, and
 the counter driver runs the three counter clocks and gates while enforcing rules C6 and C7.
@@ -615,33 +567,8 @@ rebuilds bus transactions, and the output monitor reports every counter clock ed
 and GATE levels. They send everything through mailboxes to the scoreboard, which steps three
 reference models, one per counter, and compares. The scoreboard also samples coverage. The 16
 assertions are bound straight onto the RTL. Every UVM role is here, written by hand.
-""")
-
-# ================================================================= 12 components table
-s = new_slide("Components and size")
-table(s, L, TOP, Inches(8.3), [
-    ["Component", "File", "Lines"],
-    ["Interface", "pit_if.sv", "41"],
-    ["Transaction", "bus_txn.svh", "49"],
-    ["Bus driver and monitor", "bus_driver.svh, bus_monitor.svh", "173"],
-    ["Counter driver", "cnt_driver.svh", "127"],
-    ["OUT monitor", "out_monitor.svh", "89"],
-    ["Reference model", "pit_counter_model.svh", "341"],
-    ["Scoreboard", "scoreboard.svh", "134"],
-    ["Coverage", "pit_cov.svh", "283"],
-    ["Environment, test base", "pit_env.svh", "245"],
-    ["Tests", "t_smoke, t_bus_decode, t_directed, t_random", "941"],
-    ["Assertions", "pit_assertions.sv", "306"],
-], col_w=[2.6, 4.7, 1.0], size=13, row_h=0.39)
-stat(s, L + Inches(8.8), TOP, Inches(3.3), Inches(1.9), "~2,860", "lines of SystemVerilog "
-     "testbench")
-stat(s, L + Inches(8.8), TOP + Inches(2.2), Inches(3.3), Inches(1.9), "810", "lines of RTL "
-     "under test", color=AMBER)
-notes(s, """
-In numbers: about 2,860 lines of testbench for 810 lines of RTL, roughly 3.5 to 1, which is
-normal for verification. The largest pieces are the tests, the reference model and the
-assertions. All classes live in one package because EDA Playground compiles only two top
-files; the rest are included.
+In size, it's about 2,860 lines of testbench for 810 lines of RTL, roughly 3.5 to 1, which is
+normal for verification.
 """)
 
 # ================================================================= 13 top + clock + reset
@@ -808,7 +735,7 @@ bullets(s, L + Inches(7.8), TOP, Inches(4.3), Inches(5), [
 ], size=15, gap=8)
 callout(s, L, TOP + Inches(3.65), Inches(7.4), Inches(1.3), "Weights are per range (:/), not "
         "per value (:=)", "With := the 1,700 values from 301 to 2,000 buried N=1 and N=2. Found "
-        "in coverage triage (slide 31).", size=13)
+        "in coverage triage (slide 25).", size=13)
 notes(s, """
 The random test runs 800 steps per seed across all three counters at once. Each step is a
 random action: program a counter, load or reload a count, latch, read, change a gate, or let
@@ -819,9 +746,11 @@ originally used colon-equals, which weights every value separately, so the 1,700
 drowned out counts of 1 and 2. Coverage caught that, and I'll come back to it.
 """)
 
-# ================================================================= 17 drivers
-s = new_slide("Drivers: bus and counter clock/gate")
-code(s, L, TOP, Inches(6.0), Inches(2.6), """
+# ================================================================= drivers + monitors
+s = new_slide("Drivers and monitors", kicker="Rubric: applying inputs")
+text(s, L, TOP, Inches(5.9), Inches(0.4), "Drivers: apply inputs", size=19, color=TEAL,
+     bold=True)
+code(s, L, TOP + Inches(0.5), Inches(5.9), Inches(2.25), """
 // bus_driver: one access, pin level
 vif.drv_cb.addr    <= t.addr;
 vif.drv_cb.data_in <= t.data;
@@ -829,18 +758,25 @@ vif.drv_cb.cs_n    <= 1'b0;
 vif.drv_cb.wr_n    <= 1'b0;
 repeat (t.pulse_cycles) @(vif.drv_cb);   // C2
 vif.drv_cb.wr_n    <= 1'b1;
-""", size=12, title="bus_driver.svh (simplified)")
-bullets(s, L, TOP + Inches(2.85), Inches(6.0), Inches(2.3), [
-    "**bus_driver** gets bus_txn objects from a mailbox and toggles CS, RD, WR, address and data",
-    "Holds each strobe 2 to 4 system clocks (C2), never RD and WR together (C3)",
-], size=15, gap=8)
-bullets(s, L + Inches(6.4), TOP, Inches(5.7), Inches(5), [
-    "**cnt_driver** makes the three counter clocks and drives the three gates",
-    "**free_run(mask)** and **stop(mask)** start and stop any counter clocks",
-    "**set_gate()** enforces C7: a gate level change waits for CLK low, and if the old level "
-    "was never seen at a CLK rise, it ticks one CLK first",
-    "**set_gate_raw()** skips the rule, used only by the defect tests that need illegal timing",
-], size=15, gap=10)
+""", size=11, title="bus_driver.svh (simplified)")
+bullets(s, L, TOP + Inches(2.95), Inches(5.9), Inches(2.2), [
+    "**bus_driver**: bus_txn from a mailbox to CS, RD, WR, address, data; strobes held 2 to 4 "
+    "clocks (C2), never RD and WR together (C3)",
+    "**cnt_driver**: three counter clocks and gates; **set_gate()** enforces C7, "
+    "**set_gate_raw()** is only for defect tests",
+], size=14, gap=8)
+text(s, L + Inches(6.3), TOP, Inches(5.8), Inches(0.4), "Monitors: pins only", size=19,
+     color=TEAL, bold=True)
+bullets(s, L + Inches(6.3), TOP + Inches(0.5), Inches(5.8), Inches(2.6), [
+    "**bus_monitor** rebuilds each access as a bus_txn, including the byte the DUT drove on a "
+    "read",
+    "**out_monitor** reports every counter CLK edge: counter, edge, OUT level, GATE level, and "
+    "gate pulses for pulse-width coverage",
+], size=14, gap=8)
+callout(s, L + Inches(6.3), TOP + Inches(2.95), Inches(5.8), Inches(2.0), "Why pins only",
+        "Neither monitor looks inside the RTL, so the scoreboard checks only what a real system "
+        "would see. Two mailboxes carry bus transactions and counter events to the scoreboard.",
+        fill=TEAL_LIGHT, color=TEAL, size=14)
 notes(s, """
 There are two drivers. The bus driver takes transactions from a mailbox and wiggles the bus
 pins, holding each strobe two to four clocks and never asserting read and write together.
@@ -848,38 +784,10 @@ The counter driver owns the three counter clocks and gates. Its set_gate method 
 C7: the gate only changes while the counter clock is low, and every level is held across at
 least one rising edge, so the RTL and the model see the same gate. A raw version skips the
 rule; only the defect tests use it, because they deliberately use timing the RTL mishandles.
-""")
-
-# ================================================================= 18 monitors
-s = new_slide("Monitors: pins only")
-bullets(s, L, TOP, Inches(5.9), Inches(5), [
-    "**bus_monitor** watches CS, RD, WR and rebuilds each access as a bus_txn, including the "
-    "data the DUT drove on a read",
-    "**out_monitor** reports every counter CLK edge as an event: counter, rising or falling, "
-    "OUT level, GATE level, gate rising edge",
-    "It also reports gate pulses, for gate pulse-width coverage",
-    "Neither monitor looks inside the RTL, so the scoreboard checks only what a real system "
-    "would see",
-], size=16, gap=12)
-code(s, L + Inches(6.3), TOP, Inches(5.8), Inches(2.9), """
-typedef struct {
-    int  counter;      // 0, 1, 2
-    bit  rising;       // CLK edge direction
-    bit  out;          // OUT level
-    bit  gate;         // GATE level
-    bit  gate_rose;    // GATE edge seen
-    bit  is_pulse;     // a gate pulse event
-    bit  pulse_saw_rise, pulse_saw_fall;
-} cnt_evt_t;
-""", size=12, title="pit_pkg.sv: the OUT monitor event")
-callout(s, L + Inches(6.3), TOP + Inches(3.15), Inches(5.8), Inches(1.8), "Two mailboxes into "
-        "the scoreboard", "bus_monitor -> bus transactions;  out_monitor -> counter events. The "
-        "scoreboard reads both every system clock.", fill=TEAL_LIGHT, color=TEAL, size=14)
-notes(s, """
 The monitors only look at pins. The bus monitor rebuilds each bus access, including the byte
-the DUT returned on a read. The output monitor turns every counter clock edge into an event:
-which counter, which edge, the OUT level and the gate level. Because the monitors don't look
-inside the RTL, the scoreboard checks only what a real system would see on the pins.
+the DUT returned on a read. The output monitor turns every counter clock edge into an event.
+Because the monitors don't look inside the RTL, the scoreboard checks only what a real system
+would see on the pins.
 """)
 
 # ================================================================= 19 reference model
@@ -1108,61 +1016,9 @@ something new. If someone fixes the RTL, the defect test reports NOT-REPRODUCED,
 change gets noticed.
 """)
 
-# ================================================================= 25 tool flow
-s = new_slide("Tool flow")
-table(s, L, TOP, Inches(7.2), [
-    ["Tool", "Used for"],
-    ["Synopsys VCS X-2025.06 (EDA Playground)", "Sign-off simulation, code and functional "
-                                                "coverage, urg merge"],
-    ["Verilator 5.020 (WSL)", "Lint of RTL and assertions, model cross-check before VCS"],
-    ["run.bash", "14-run regression, prints uncovered bins, lines, toggles"],
-    ["run_mutants.bash", "Bug-injection study"],
-    ["make_eda_bundle.py", "Rebuilds every EDA file from the git repo"],
-], col_w=[3.0, 4.2], size=13, row_h=0.62)
-bullets(s, L + Inches(7.6), TOP, Inches(4.5), Inches(5), [
-    "Every result comes from a script and a saved log in **results/**",
-    "Git repo with feature branches; logs dated",
-    "Before the first VCS run, a Verilator harness made **~260,000 OUT comparisons** over 6 "
-    "seeds",
-    "That cross-check found **2 model errors** early (gate sampling, undefined reads)",
-], size=15, gap=10)
-notes(s, """
-All sign-off results come from Synopsys VCS on EDA Playground. Since every EDA run is a manual
-round trip, I also used Verilator locally: it can't run class-based testbenches, but I used it
-for lint and for a small pin-level harness that cross-checked the reference model against the
-DUT, about 260,000 comparisons, before the first VCS run. That caught two mistakes in my own
-model early. Everything is scripted and every result has a saved, dated log in the repo.
-""")
-
-# ================================================================= 26 regression
-s = new_slide("Regression results (Synopsys VCS)")
-table(s, L, TOP, Inches(8.2), [
-    ["Run", "Result", "Scoreboard checks", "SVA failures"],
-    ["t_smoke", "PASS", "251", "0"],
-    ["t_bus_decode", "PASS", "own range checks", "0"],
-    ["t_directed (24 scenarios)", "PASS", "76,604", "0"],
-    ["t_random, seeds 1 to 5", "PASS (all 5)", "47,385", "0"],
-    ["5 known-defect tests", "KNOWN-FAIL (all 5)", "80", "1 (expected, D-005)"],
-    ["+BREAK_MODEL", "FAIL, as intended", "251 (85 mismatches)", "0"],
-], col_w=[2.6, 1.9, 2.1, 1.6], size=14, row_h=0.55,
-    highlight={5: AMBER_LIGHT, 6: RED_LIGHT})
-stat(s, L + Inches(8.6), TOP, Inches(3.5), Inches(1.8), "14 / 14", "runs give the expected "
-     "result")
-stat(s, L + Inches(8.6), TOP + Inches(2.05), Inches(3.5), Inches(1.8), "~124,000", "scoreboard "
-     "checks, 0 unexplained mismatches")
-text(s, L, TOP + Inches(4.2), Inches(8.2), Inches(0.6), "Log: "
-     "results/eda_regression_2026-11-21_closure.log", size=12, color=MUTED, name=MONO)
-notes(s, """
-Here is the final regression on VCS. All fourteen runs give the expected result. The passing
-runs made about 124,000 scoreboard comparisons with no mismatch. The five defect tests all
-report KNOWN-FAIL with their defect reproduced, and D-005 also fires one assertion, which is
-expected. And the break-model run fails with 85 mismatches, which proves the comparison is
-live and the passes are real.
-""")
-
-# ================================================================= 27 console
-s = new_slide("Console output", kicker="Rubric: results")
-code(s, L, TOP, CW, Inches(4.95), """
+# ================================================================= regression + console
+s = new_slide("Regression results (Synopsys VCS)", kicker="Rubric: results")
+code(s, L, TOP, CW, Inches(4.45), """
 ==================== regression
 t_smoke               [TEST] PASS                               [SB] checks=251 mismatches=0 sva_errors=0
 t_bus_decode          [TEST] PASS                               [SB] checks=0 mismatches=0 sva_errors=0
@@ -1183,10 +1039,20 @@ SCORE  LINE   COND   TOGGLE BRANCH ASSERT GROUP
 98.02  96.45  97.45  98.52  95.68  100.00 100.00
 """, size=11, title="results/eda_regression_2026-11-21_closure.log  (Synopsys VCS X-2025.06-SP1 on EDA "
                     "Playground)")
+text(s, L, TOP + Inches(4.55), CW, Inches(0.5), "14 / 14 runs as expected   |   ~124,000 "
+     "scoreboard checks, 0 unexplained mismatches   |   break_model fails, so checks are live",
+     size=14, color=TEAL, bold=True)
 notes(s, """
-This is what the regression output looks like: one line per run with the result, the number
-of scoreboard checks and mismatches, and the assertion error count, followed by the merged
-coverage summary. Every line here comes straight from the saved VCS log.
+Here is the final regression on VCS, straight from the saved log: one line per run with the
+result, the number of scoreboard checks and mismatches, and the assertion error count, then
+the merged coverage summary. All fourteen runs give the expected result. The passing runs made
+about 124,000 scoreboard comparisons with no mismatch. The five defect tests all report
+KNOWN-FAIL with their defect reproduced, and D-005 also fires one assertion, which is expected.
+And the break-model run, which adds one to every model load, fails with 85 mismatches. That
+proves the comparison is live and the passes are real.
+Tools: all sign-off results are from Synopsys VCS on EDA Playground. Before the first VCS run I
+also used Verilator locally for lint and a pin-level harness that cross-checked my model
+against the DUT, about 260,000 comparisons, which caught two mistakes in my own model early.
 """)
 
 # ================================================================= 28 waveform 1
@@ -1338,9 +1204,10 @@ table(s, L, TOP, CW, [
      "Gate high since reset, no CLK before load: mode 1 fires with no edge",
      "t_gate_high_at_start"],
 ], col_w=[0.9, 4.4, 4.4, 2.4], size=13, row_h=0.72)
-text(s, L, TOP + Inches(4.5), CW, Inches(0.6), "Each found on Verilator, reproduced on VCS, and "
-     "logged with datasheet page and RTL line (docs/defect_log.md). Each test has a passing "
-     "control case.", size=14, color=TEAL, bold=True)
+text(s, L, TOP + Inches(4.45), CW, Inches(0.9), ["Each reproduced on VCS, logged with datasheet "
+     "page and RTL line, and paired with a passing control case.",
+     "Also logged: 9 datasheet ambiguities (A-001 to A-009), where the datasheet is silent; "
+     "not counted as defects."], size=14, color=TEAL, bold=True)
 notes(s, """
 These are the five places where the RTL disagrees with the datasheet. Each one quotes the
 datasheet rule, shows what the RTL does instead, and has its own test. D-001 we saw in the
@@ -1349,31 +1216,9 @@ on the clock level when the write ends. D-004 and D-005 are gate timing cases: a
 trigger pulse is missed, and a gate that was high since reset is treated as a rising edge.
 Each defect test also has a control case that passes, which pins the defect to the exact
 condition. All five reproduce on both simulators.
-""")
-
-# ================================================================= 33 ambiguities
-s = new_slide("Datasheet gaps: 9 ambiguities (A-001 to A-009)")
-bullets(s, L, TOP, Inches(6.3), Inches(5), [
-    "Places where the datasheet doesn't say what should happen, so the RTL **can't be wrong**",
-    "Not counted as defects; each has a written decision",
-    "Examples:",
-    ("A-001: state after reset (the 8253 has no reset pin)", 1),
-    ("A-004: BCD counts with digits A to F", 1),
-    ("A-008: RD and WR low together", 1),
-    ("A-009: the RTL adds a system clock the chip doesn't have", 1),
-], size=16, gap=8)
-table(s, L + Inches(6.7), TOP, Inches(5.4), [
-    ["Decision type", "Used for"],
-    ["Avoid in random stimulus", "Illegal or undefined inputs (A-004, A-008)"],
-    ["Record RTL behaviour in a directed test", "Edge cases (A-003, A-005, A-006)"],
-    ["Accept as an RTL design choice", "RTL-only features (A-001, A-002, A-009)"],
-], col_w=[2.5, 2.9], size=13, row_h=0.75)
-notes(s, """
-Separate from the defects, I logged nine places where the datasheet is silent or ambiguous.
-Because there's no rule, the RTL can't be wrong there, so I don't count them as defects. For
-each one I recorded a decision: keep it out of random stimulus, record what the RTL does in a
-directed test, or accept it as an RTL design choice, for example the reset pin the real chip
-doesn't have. The full list is in the report appendix.
+Separately, I logged nine places where the datasheet is silent or ambiguous, for example the
+state after reset, since the real chip has no reset pin. With no rule, the RTL can't be wrong
+there, so I don't count them as defects; each has a written decision in the report.
 """)
 
 # ================================================================= 34 fault injection
@@ -1393,86 +1238,24 @@ rows = [
 ]
 table(s, L, TOP, Inches(9.3), rows, col_w=[0.6, 3.4, 0.75, 0.9, 0.8, 0.8, 2.05], size=12,
       row_h=0.42)
-stat(s, L + Inches(9.6), TOP, Inches(2.5), Inches(1.6), "10 / 10", "bugs caught")
-bullets(s, L + Inches(9.6), TOP + Inches(1.8), Inches(2.5), Inches(3), [
-    "One-line edits to a copy of the RTL",
-    "Unmodified design passed all 4 runs",
-    "Script checks each edit landed",
+stat(s, L + Inches(9.6), TOP, Inches(2.5), Inches(1.35), "10 / 10", "bugs caught")
+bullets(s, L + Inches(9.6), TOP + Inches(1.5), Inches(2.5), Inches(3.5), [
+    "Smoke alone: **5 / 10**, so the regression can't stop there",
+    "Each random seed: **9 / 10**",
+    "Assertions too: **3 / 10**, independent of the model",
+    "**M7** (count 0) only by directed tests: the coverage bin **zero** made them exist",
 ], size=13, gap=6)
 notes(s, """
 Coverage says the stimulus reached everything. To check that the testbench would actually
 notice a bug, I injected ten single-line bugs into a copy of the RTL, one at a time, and ran
 smoke, directed and two random seeds against each. Each bug is a plausible slip: a wrong
 constant, a flipped condition, a wrong address decode.
-All ten were caught. The unmodified design passed every run, so these are real detections.
-The script also checks that each edit landed on the intended line, so a stale line number
-can't silently test the unmodified design.
-""")
-
-# ================================================================= 35 what it shows
-s = new_slide("What the bug-injection study shows")
-stat(s, L, TOP, Inches(2.8), Inches(1.9), "10 / 10", "caught by directed tests")
-stat(s, L + Inches(3.1), TOP, Inches(2.8), Inches(1.9), "9 / 10", "caught by each random seed")
-stat(s, L + Inches(6.2), TOP, Inches(2.8), Inches(1.9), "5 / 10", "caught by smoke tests alone",
-     color=AMBER)
-stat(s, L + Inches(9.3), TOP, Inches(2.8), Inches(1.9), "3 / 10", "also caught by assertions")
-bullets(s, L, TOP + Inches(2.3), CW, Inches(3), [
-    "**Smoke tests are not enough**: they miss half the bugs, so the regression doesn't stop "
-    "there.",
-    "**M7 (count 0) is caught only by directed tests.** Random stimulus never loads 0 (a full "
-    "period is too long). The coverage bin **zero** is what forced those tests to exist.",
-    "**Assertions are an independent check**: for M2, M3 and M9 a failure doesn't depend on the "
-    "model being right.",
-], size=16, gap=12)
-notes(s, """
+All ten were caught, and the unmodified design passed every run, so these are real detections.
 Three lessons. First, the smoke tests catch only half the bugs, which is why the full
 regression matters. Second, M7, where a count of zero means zero instead of the maximum, is
-caught only by the directed tests, because random stimulus never loads zero, a full period is
-too long. And the only reason those directed tests exist is the zero bin in my coverage plan.
-So coverage and bug injection support each other. Third, assertions caught three bugs on
-their own, so for those cases detection doesn't depend on my model being correct.
-""")
-
-# ================================================================= 36 coverage vs mutation
-s = new_slide("Coverage and bug injection measure different things")
-for i, (t, b, f, c) in enumerate([
-    ("Coverage closure found", "Two bugs in my own testbench: the := distribution and the "
-     "partial-reload coverpoint. Bug injection would not have shown them, since every bug was "
-     "still caught.", TEAL_LIGHT, TEAL),
-    ("Bug injection found", "Which test layer catches which kind of bug: smoke misses half, and "
-     "one bug class depends on a single directed scenario. Coverage cannot show that.",
-     AMBER_LIGHT, AMBER),
-]):
-    callout(s, L + Inches(6.15) * i, TOP, Inches(5.95), Inches(2.6), t, b, fill=f, color=c,
-            size=16)
-text(s, L, TOP + Inches(3.0), CW, Inches(1.5), ["Using both gives a stronger sign-off than "
-     "either alone.", "A coverage bin that only a directed test can reach marks a place where "
-     "deleting that test would let a class of bug through."], size=18, color=TEXT)
-notes(s, """
-This is the main takeaway. The two metrics found different weaknesses. Coverage closure found
-two bugs in my testbench that bug injection never would have, because all ten injected bugs
-were still caught. Bug injection showed which test layer catches which kind of bug, which
-coverage can't tell you. Together they give a stronger sign-off than either one alone.
-""")
-
-# ================================================================= 37 rubric map
-s = new_slide("Course rubric checklist")
-table(s, L, TOP, CW, [
-    ["Rubric item", "In this project", "Slide"],
-    ["Clock generation", "100 MHz system clock + 3 counter clocks from cnt_driver", "13"],
-    ["Reset application", "Reset before every scenario, then primed CLKs", "13"],
-    ["Random input generation", "bus_txn, count_stim, 800-step random test, 5 seeds", "15, 16"],
-    ["Constraints on random inputs", "Datasheet constraints, C1 to C7, weighted counts", "10, 15, 16"],
-    ["Applying inputs to the DUT", "bus_driver and cnt_driver through pit_if clocking blocks", "17"],
-    ["Self-check of DUT outputs", "Scoreboard vs datasheet model, 16 assertions", "19 to 21"],
-    ["Functional coverage definition", "12 covergroups, 108-cell configuration cross", "22"],
-    ["Coverage >= 90%", "100% functional, 100% assertion, code > 97%", "30, 31"],
-    ["Simulation waveform", "EPWave captures", "28, 29"],
-], col_w=[3.2, 7.6, 1.3], size=14, row_h=0.47)
-notes(s, """
-For reference, this maps the course rubric to the slides. Every item is covered, and the
-project goes beyond it with the datasheet-based model, the defect findings and the
-bug-injection study.
+caught only by the directed tests, because random stimulus never loads zero; a full period is
+too long. Those directed tests exist only because of the zero bin in my coverage plan. Third,
+assertions caught three bugs on their own, so for those, detection doesn't depend on my model.
 """)
 
 # ================================================================= 38 limitations
@@ -1506,6 +1289,10 @@ for i, (q, a) in enumerate([
     text(s, L, y + Inches(0.15), Inches(0.9), Inches(0.5), q, size=18, color=WHITE, bold=True,
          align=PP_ALIGN.CENTER)
     text(s, L + Inches(1.1), y + Inches(0.12), Inches(6.0), Inches(0.7), a, size=16)
+callout(s, L, TOP + Inches(3.0), Inches(7.1), Inches(1.6), "Main takeaway: use both metrics",
+        "Coverage closure found two bugs in my own testbench that bug injection could not show. "
+        "Bug injection showed which tests catch which bugs, which coverage cannot show.",
+        size=14)
 text(s, L + Inches(7.5), TOP - Inches(0.05), Inches(4.6), Inches(0.4), "Future work", size=20,
      color=TEAL, bold=True)
 bullets(s, L + Inches(7.5), TOP + Inches(0.5), Inches(4.6), Inches(4.5), [
@@ -1519,7 +1306,10 @@ notes(s, """
 To answer the three questions: yes, a hand-built testbench on free tools reached full
 functional coverage. The RTL has five real deviations from the datasheet, each reproduced. And
 the testbench caught all ten injected bugs, with coverage and bug injection each finding
-weaknesses the other couldn't.
+weaknesses the other couldn't. Coverage closure found two bugs in my own testbench, the
+distribution and the partial-reload coverpoint, which bug injection would never show because
+every injected bug was still caught. Bug injection showed which test layer catches which kind
+of bug, which coverage can't tell you. Together they give a stronger sign-off.
 For future work: report the defects upstream, port to UVM, run a larger tool-generated
 mutation set, and add formal checking.
 """)
