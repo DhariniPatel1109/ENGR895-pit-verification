@@ -434,24 +434,32 @@ the comparison is active.
 ## 7.2 Simulation waveforms
 
 I captured waveforms in EPWave using `run_wave.bash`, which runs a single test with the
-`+DUMP` plusarg. Figure 4 shows `t_smoke` on counter 0. In mode 0 with a count of 5, OUT
-goes low when the count is written and goes high again at terminal count. In mode 2 it drops
-low for exactly one counter clock in each period. In mode 3 with a count of 6 it is a square
-wave, three clocks high and three clocks low. The scoreboard checked every OUT edge in this
-run, 251 checks with no mismatch.
+`+DUMP` plusarg. Figure 4 shows `t_smoke` on counter 0, with time in picoseconds. The pulses
+on `write_enable_n` are the CPU writing the control word and then the count, and
+`count_preset` and `select_mode` show what was loaded.
 
-![Figure 4a. t_smoke, counter 0: mode 0 (count 5), then mode 2 (counts 4 and 3).](../presentation/img/wave_mode0_mode2.png|6.3)
+In mode 0 with a count of 5 (Figure 4a), OUT goes low when the count is written and goes high
+again at terminal count. In mode 2 with counts of 4 and then 3 (Figure 4b), OUT stays high and
+drops low for exactly one counter clock in each period. In mode 3 with a count of 6
+(Figure 4c), OUT is a square wave, three clocks high and three clocks low. The scoreboard
+checked every OUT edge in this run, 251 checks with no mismatch.
 
-![Figure 4b. t_smoke, counter 0: mode 3 (count 6), square wave.](../presentation/img/wave_mode3.png|4.0)
+![Figure 4a. t_smoke, counter 0, mode 0 with a count of 5.](img/wave_mode0.png|5.0)
+
+![Figure 4b. t_smoke, counter 0, mode 2 with counts of 4 and then 3.](img/wave_mode2.png|6.3)
+
+![Figure 4c. t_smoke, counter 0, mode 3 with a count of 6 (square wave).](img/wave_mode3.png|6.0)
 
 Figure 5 shows defect D-001. The test loads a count of 3 in mode 0. The count goes 3, 2, 1, 0
-and OUT goes high at terminal count, which is correct. After that the count stays at 0 while
-the counter clock keeps running. According to the datasheet the counter continues to
-decrement after terminal count (p. 1-310). It should wrap to 65,535, then 65,534, and a read
-after twelve clocks should return FFF8. The RTL returns 0000, the scoreboard flags the read,
-and the test reports `KNOWN-FAIL D-001 reproduced`.
+and OUT goes high at terminal count, which is correct (Figure 5a). After that the count stays
+at 0 while the counter clock keeps running (Figure 5b). According to the datasheet the
+counter continues to decrement after terminal count (p. 1-310). It should wrap to 65,535,
+then 65,534, and a read after twelve clocks should return FFF8. The RTL returns 0000, the
+scoreboard flags the read, and the test reports `KNOWN-FAIL D-001 reproduced`.
 
-![Figure 5. t_mode0_after_tc: the count stays at 0 after terminal count (defect D-001).](../presentation/img/wave_d001.png|6.3)
+![Figure 5a. t_mode0_after_tc: the control word and a count of 3 are written, and the count goes 3, 2, 1, 0.](img/wave_d001_a.png|6.3)
+
+![Figure 5b. After terminal count the counter clock keeps running but the count stays at 0 (defect D-001). The datasheet expects 65,535, 65,534 and so on.](img/wave_d001_b.png|6.3)
 
 ## 7.3 RTL defects found
 
