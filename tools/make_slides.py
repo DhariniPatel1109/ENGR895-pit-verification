@@ -1330,6 +1330,15 @@ text(s, Inches(1.0), Inches(5.3), Inches(11), Inches(1.0),
      size=15, color=WHITE)
 notes(s, "Thank you. I'm happy to take questions.")
 
+# Speaker notes live in tools/speaker_notes.py (MUST SAY / IF TIME / IF ASKED per slide);
+# they replace the short notes written above.
+import sys
+sys.path.insert(0, str(ROOT / "tools"))
+from speaker_notes import NOTES
+assert len(NOTES) == len(prs.slides), f"{len(NOTES)} notes for {len(prs.slides)} slides"
+for sl, txt in zip(prs.slides, NOTES):
+    notes(sl, txt)
+
 OUT.parent.mkdir(parents=True, exist_ok=True)
 prs.save(OUT)
 print(f"wrote {OUT} ({len(prs.slides)} slides)")
