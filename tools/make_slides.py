@@ -1190,20 +1190,29 @@ coverage summary. Every line here comes straight from the saved VCS log.
 """)
 
 # ================================================================= 28 waveform 1
-s = new_slide("Waveform: modes 0, 2 and 3", kicker="Rubric: simulation waveform")
-placeholder(s, L, TOP, Inches(8.4), Inches(4.95), "Paste EPWave screenshot here\n"
-            "(run_wave.bash, TEST=t_smoke)")
-bullets(s, L + Inches(8.8), TOP, Inches(3.3), Inches(5), [
-    "Signals: clock, cs_n, wr_n, rd_n, addr, data_in, data_out, cnt_clk, cnt_gate, cnt_out",
-    "**Mode 0**: OUT low after the load, high at terminal count",
+s = new_slide("Waveform: modes 0, 2 and 3 (t_smoke)", kicker="Rubric: simulation waveform")
+IMG = ROOT / "docs" / "presentation" / "img"
+text(s, L, TOP - Inches(0.05), CW, Inches(0.35), "Mode 0 (count 5), then mode 2 (counts 4 and 3): "
+     "0 to 5.2 µs", size=13, color=TEAL, bold=True)
+s.shapes.add_picture(str(IMG / "wave_mode0_mode2.png"), L, TOP + Inches(0.3), width=CW)
+text(s, L, TOP + Inches(2.15), Inches(7.4), Inches(0.35), "Mode 3 (count 6): square wave", size=13,
+     color=TEAL, bold=True)
+s.shapes.add_picture(str(IMG / "wave_mode3.png"), L, TOP + Inches(2.5), width=Inches(12.1 * 739 / 1222))
+bullets(s, L + Inches(7.65), TOP + Inches(2.4), Inches(4.45), Inches(2.6), [
+    "**Mode 0**: OUT low after the write, high at terminal count",
     "**Mode 2**: OUT low for one CLK each period",
-    "**Mode 3**: square wave, high and low halves of N/2",
-], size=14, gap=10)
+    "**Mode 3**: OUT high 3 CLKs, low 3 CLKs (N = 6)",
+    "Scoreboard compared every OUT edge: 251 checks, 0 mismatches",
+], size=13, gap=6)
+text(s, L, TOP + Inches(4.85), CW, Inches(0.3), "EPWave, Synopsys VCS on EDA Playground, run_wave.bash "
+     "with TEST=t_smoke. Signals: counter 0 pins and internal count.", size=10, color=MUTED, italic=True)
 notes(s, """
-[Point to the bus write first: CS and WR go low, the control word and then the count are on
-data_in.] After the count loads, in mode 0 OUT goes low and goes high at terminal count. In
-mode 2 OUT pulses low for exactly one counter clock each period. In mode 3 OUT is a square wave.
-The scoreboard compared every one of these OUT edges against the model.
+This is the smoke test on counter 0, captured in EPWave. The write_enable_n pulses are the CPU
+writing the control word and the count; select_mode and count_preset show what was loaded.
+Top: mode 0 with a count of 5. OUT goes low on the write and goes high when the count reaches
+terminal count. Then mode 2: OUT dips low for exactly one counter clock each period.
+Bottom: mode 3 with a count of 6. OUT is a square wave, three clocks high and three clocks low.
+The scoreboard compared every one of these OUT edges with the model: 251 checks, no mismatch.
 """)
 
 # ================================================================= 29 waveform 2
