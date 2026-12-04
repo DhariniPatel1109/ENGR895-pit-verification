@@ -253,20 +253,65 @@ def requirements():
             "(`docs/verification_plan.md`, Section 4).*")
 
 
+PURPOSE = {
+    "KF8253_Definitions.svh": "Shared definitions (DUT, unmodified)",
+    "KF8253_Control_Logic.sv": "Bus decode and write strobes (DUT, unmodified)",
+    "KF8253_Counter.sv": "One counter, used three times (DUT, unmodified)",
+    "KF8253.sv": "DUT top level (unmodified)",
+    "tb_top.sv": "Top module: clock, DUT, test selection, waveform dump",
+    "pit_if.sv": "Interface and clocking blocks",
+    "pit_pkg.sv": "Package that includes every class",
+    "bus_txn.svh": "Bus transaction and its constraints",
+    "bus_driver.svh": "CPU bus driver and reset task",
+    "bus_monitor.svh": "Bus monitor, rebuilds transactions from pins",
+    "cnt_driver.svh": "Counter clocks and gates (rules C6, C7)",
+    "out_monitor.svh": "Reports every counter clock edge",
+    "pit_counter_model.svh": "Reference model from the datasheet",
+    "pit_cov.svh": "The 12 covergroups",
+    "scoreboard.svh": "Compares DUT and model, samples coverage",
+    "pit_env.svh": "Environment and test base",
+    "t_bus_decode.svh": "Address decode test",
+    "t_smoke.svh": "Smoke test, 5 scenarios",
+    "t_directed.svh": "Directed test, 29 scenarios",
+    "t_random.svh": "Constrained-random test",
+    "pit_assertions.sv": "The 16 assertions, bound to the RTL",
+    "run.bash": "Regression script for EDA Playground",
+    "run_mutants.bash": "Fault-injection script",
+    "run_wave.bash": "Waveform script for EPWave",
+}
+
+EXCERPTS = [
+    ("tb/tests/t_random.svh", 10, 39, "Random count values and their constraints (Section 5.3)"),
+    ("tb/scoreboard.svh", 82, 89, "Scoreboard: OUT check on every counter clock falling edge"),
+    ("tb/scoreboard.svh", 108, 119, "Scoreboard: read check, only where the datasheet defines the value"),
+    ("tb/sva/pit_assertions.sv", 230, 240, "Two of the per-counter assertions"),
+    ("tb/pit_cov.svh", 27, 33, "The 108-cell configuration covergroup"),
+]
+
+
 def sources():
     files = []
     for ln in (ROOT / "files.txt").read_text(encoding="utf-8").splitlines():
         ln = ln.strip()
         if ln and not ln.startswith("#"):
             files.append(ln)
-    for i, f in enumerate(files, 1):
-        path = ROOT / f
-        text = path.read_text(encoding="utf-8", errors="replace")
-        n = len(text.rstrip("\n").split("\n"))
-        doc.add_heading(f"E.{i}  {f}", level=2)
+    rows = [["File", "Lines", "Purpose"]]
+    total = 0
+    for f in files:
+        n = len((ROOT / f).read_text(encoding="utf-8", errors="replace").rstrip("\n").split("\n"))
+        total += n
+        rows.append([f"`{f}`", str(n), PURPOSE.get(Path(f).name, "")])
+    rows.append(["Total", str(total), ""])
+    table(rows, size=9)
+    caption("*Table E1. Source files in compile order (`files.txt`).*")
+    doc.add_heading("Key excerpts", level=2)
+    for path, a, b, title in EXCERPTS:
+        lines = (ROOT / path).read_text(encoding="utf-8").split("\n")[a - 1:b]
         p = doc.add_paragraph()
-        inline(p, f"*{n} lines.*", size=10, color=GREY)
-        code_block(text)
+        p.paragraph_format.keep_with_next = True
+        p.paragraph_format.space_after = Pt(2)
+        inline(p, f"*{title}* (`{path}`, lines {a} to {b})", size=10, color=GREY)
+        code_block("\n".join(lines), size=8)
 
 
 def regression_log():
@@ -308,8 +353,12 @@ for _ in range(2):
     doc.add_paragraph()
 centered("Submitted by", 11, GREY)
 centered("Dharini Patel  (924972630)", 15, bold=True)
-centered("Master of Science in Electrical and Computer Engineering", 11.5, after=60)
+centered("Master of Science in Electrical and Computer Engineering", 11.5, after=40)
+centered("Advisors", 11, GREY)
+centered("Prof. Hamid Mahmoodi", 12.5, bold=True, after=2)
+centered("Prof. Hao Jiang", 12.5, bold=True, after=40)
 centered("Fall 2026", 11.5, GREY)
+centered("Submitted December 11, 2026", 11.5, GREY)
 centered("Simulator: Synopsys VCS X-2025.06-SP1 (EDA Playground)", 10, GREY)
 centered("Lint and model cross-check: Verilator 5.020", 10, GREY)
 page_break()
