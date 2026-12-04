@@ -95,12 +95,6 @@ First, can a hand-built SystemVerilog testbench reach full coverage on this desi
 
 *(skip if short)* That third question is the one I find most interesting. I'll come back to all three at the end.
 
-**If asked**
-
-Q: Where is the 14 percent from?
-
-A: The 2024 Wilson Research Group functional verification study. It's the lowest first-silicon success rate in over twenty years of that study.
-
 
 ## 4. The Intel 8253 programmable interval timer
 *About 1:44, rushed 1:20*
@@ -120,12 +114,6 @@ To use a counter, the CPU first writes a control word. That says which counter, 
 One detail I want to point out now, because it comes back later. If you load a count of zero, it doesn't mean zero. It means the largest possible count. That's 65,536 in binary, or 10,000 in BCD.
 
 *(skip if short)* This chip was used in the original IBM PC. It made the system timer tick, it timed the memory refresh, and it made the beeps on the speaker. So it's simple, but it's a real chip with a real datasheet. That's what makes it a good target for this kind of project.
-
-**If asked**
-
-Q: Why the 8253 and not the newer 8254?
-
-A: The open-source design I used is an 8253 clone. The 8254 adds a read-back command. Extending the model to the 8254 is in my future work.
 
 
 ## 5. Control word and the six modes
@@ -149,12 +137,6 @@ Then three bits pick the mode, and the last bit picks binary or BCD counting.
 
 That's far too much to cover with hand-written tests alone. That's why this project needed random stimulus and functional coverage.
 
-**If asked**
-
-Q: What happens with the illegal select value, one one?
-
-A: The datasheet says it's illegal for the 8253. I have an assertion that checks it never reaches any counter, and a test reaches it on purpose by turning one constraint off.
-
 
 ## 6. Design under test: KF8253
 *About 1:57, rushed 1:46*
@@ -176,16 +158,6 @@ That means some input timing that the real chip handles is not seen correctly by
 If I had written my reference model by reading the RTL, I would have copied its bugs, and every comparison would pass. So the model, the assertions and the coverage all follow the datasheet, with page numbers in the code. I only used the RTL for things the datasheet can't tell me, like port names.
 
 That decision is the reason this testbench found five real defects.
-
-**If asked**
-
-Q: Why did you pick this design?
-
-A: It's small enough for one semester, it has a real datasheet to check against, and the original repository only had a directed testbench with no self-checking.
-
-Q: How can you check without editing the RTL?
-
-A: The assertions are attached with SystemVerilog bind, and the rest of the testbench only uses the pins.
 
 
 ## 7. Verification plan: 42 requirements
@@ -225,12 +197,6 @@ They're not arbitrary choices. Each one comes from how KF8253 samples its inputs
 
 And where breaking a rule exposes a real defect, I wrote a directed test for exactly that case. You'll see one of those, D-004, later on.
 
-**If asked**
-
-Q: Aren't you just avoiding the bugs with these rules?
-
-A: No. Each rule follows the datasheet timing, so the real chip has the same limits. And where breaking a rule exposed a real defect, like the short gate pulse in D-004, I wrote a test for exactly that case.
-
 
 ## 9. Testbench architecture
 *About 1:56, rushed 1:33*
@@ -257,16 +223,6 @@ So that's the plan. Now the testbench itself. This slide shows the whole thing, 
 
 Now I'll go through the main pieces one by one.
 
-**If asked**
-
-Q: Why not use UVM?
-
-A: My approved proposal was a hand-built class-based environment, so I'd write and understand every piece. The roles map one to one onto UVM, and porting it is in my future work.
-
-Q: How do the parts talk to each other?
-
-A: Through SystemVerilog mailboxes, from the test to the drivers and from the monitors to the scoreboard.
-
 
 ## 10. Top level: clock generation and reset
 *About 1:19, rushed 1:05*
@@ -284,12 +240,6 @@ Then it creates the interface, and connects every pin of the design to it.
 Every test scenario starts with a reset, then two counter clocks before the first write. That gives the design's gate edge detector a known starting level, so every scenario starts from the same state.
 
 *(skip if short)* And the test name and the random seed come from the command line, with plus TEST and plus SEED. So the same compiled simulation can run any test in the regression.
-
-**If asked**
-
-Q: Why 100 megahertz?
-
-A: The exact value doesn't matter to this design. What matters is the ratio to the counter clocks, which rule C1 keeps at four or more.
 
 
 ## 11. Interface: pit_if
@@ -309,12 +259,6 @@ That gives half a clock period of margin in both directions. When the testbench 
 
 The result is that there are no race conditions between the testbench and the design.
 
-**If asked**
-
-Q: What is the hash one step?
-
-A: It means the monitor samples the value just before the clock edge, so it sees the settled value and not one changing at that instant.
-
 
 ## 12. Transaction class and constraints
 *About 1:19, rushed 1:00*
@@ -332,12 +276,6 @@ All the fields are random. And the constraints keep every access legal according
 [point at the bullets] Directed tests use the same class. They call randomize with, and pin only the fields they care about. Everything else stays random.
 
 *(skip if short)* And the c_sel_legal constraint can be switched off. That's how I reach the illegal select value on purpose, to check that the design ignores it.
-
-**If asked**
-
-Q: Why build the data byte from the fields instead of randomizing it?
-
-A: So the fields and the byte can never disagree. The scoreboard and coverage read the fields, and the design gets the byte.
 
 
 ## 13. Constrained-random stimulus
@@ -359,16 +297,6 @@ The mode, the load format and BCD are all random. BCD is chosen half the time.
 
 Finally, the random test stays legal, and it steers away from the five known design defects. So if a random run ever fails, it means a new bug, not an old one showing up again.
 
-**If asked**
-
-Q: Why does random never load a count of zero?
-
-A: A count of zero is the full 65,536 clocks. That's too long per step in a random run. Directed tests cover zero instead, and the coverage plan has a bin that forces it.
-
-Q: Why only five seeds?
-
-A: Five seeds plus the directed tests closed coverage, and each run on EDA Playground has a time limit. Each seed makes around nine to ten thousand checks.
-
 
 ## 14. Drivers and monitors
 *About 1:41, rushed 1:31*
@@ -386,12 +314,6 @@ The counter driver owns the three counter clocks and the three gates. It has two
 The output monitor reports every counter clock edge as an event, with the counter number, the edge, and the OUT and gate levels.
 
 [point at the green box] Neither monitor looks inside the design. So the scoreboard only ever checks what a real system would see on the pins.
-
-**If asked**
-
-Q: If the monitors don't look inside, how do you check the count?
-
-A: By reading it over the bus, the same way a CPU would. The scoreboard checks every read byte against the model.
 
 
 ## 15. Reference model: written from the datasheet
@@ -413,16 +335,6 @@ And one important detail. Where the datasheet says a read gives undefined data, 
 
 *(skip if short)* Before my first VCS run, I also cross-checked this model against the design in Verilator, with a small pin-level harness. That was about 260,000 comparisons, and it caught two mistakes in my model early.
 
-**If asked**
-
-Q: How do you know your model is right?
-
-A: Four ways. It follows the datasheet with page numbers. It was cross-checked against the design first. The assertions are independent of it. And every mismatch I found, I traced back to the datasheet text to decide who was wrong.
-
-Q: What were the two model mistakes?
-
-A: One was gate sampling, which led to rule C7. The other was a read the datasheet calls undefined, which I now mark as not checkable.
-
 
 ## 16. Scoreboard: self-checking
 *About 1:28, rushed 1:18*
@@ -441,12 +353,6 @@ The model makes predictions. The scoreboard compares them with the design.
 
 That matters, because a checker that never fires looks exactly like a design that never fails. This run proves the passes in the regression are real.
 
-**If asked**
-
-Q: Why compare on the falling edge?
-
-A: That's when the design updates its output, so it's the first point where the new value is valid on both sides.
-
 
 ## 17. SystemVerilog assertions: 16 checks bound to the RTL
 *About 1:27, rushed 1:13*
@@ -462,12 +368,6 @@ The other eleven are bound to every counter instance, and they check the timing 
 [point at the bullets] They're attached with bind, so the RTL is never edited. And I checked that each one actually fires, by inverting its check and making sure it failed.
 
 The important thing is that they don't depend on my reference model at all. So even if my model had a mistake, they could still catch a design bug. In the bug injection study, they caught three of the ten bugs on their own.
-
-**If asked**
-
-Q: Isn't reading internal signals bad practice?
-
-A: It ties those assertions to the RTL structure, and I list that as a limitation. Terminal count only exists inside the RTL. The scoreboard is the pins-only check, and the assertions are a second layer.
 
 
 ## 18. Functional coverage: 12 covergroups
@@ -486,12 +386,6 @@ So far that's how the testbench checks. Now, how do I know I tested enough? That
 [point at the green box] There's one design decision here I want to point out. Coverage is sampled by the scoreboard, using what the monitors actually saw on the pins, together with the model state. It's never sampled from what a test intended to do.
 
 A test can try to do something and fail. So a bin only counts if the event really happened in the design.
-
-**If asked**
-
-Q: Why sample from the scoreboard and not the test?
-
-A: A test can try to do something and fail to. If the scoreboard samples it, I know it actually happened in the design.
 
 
 ## 19. Tests: smoke, directed and random
@@ -529,12 +423,6 @@ Second, the random test steers around the exact condition that triggers the defe
 
 *(skip if short)* [point at the bottom line] And if someone fixes the design one day, the defect test will report NOT-REPRODUCED. The result changes, so somebody looks at it and updates the log.
 
-**If asked**
-
-Q: Isn't steering around a bug hiding it?
-
-A: No, because the defect test runs in every regression and reports it every time. Random only avoids the exact trigger, so it can still find other bugs.
-
 
 ## 21. Regression results (Synopsys VCS)
 *About 1:19, rushed 1:01*
@@ -557,16 +445,6 @@ The smoke test, the bus decode test, the directed test, and all five random seed
 
 *(skip if short)* All of these sign-off numbers come from Synopsys VCS on EDA Playground.
 
-**If asked**
-
-Q: Why does t_bus_decode show zero checks?
-
-A: It does its own address range checks inside the test, so it doesn't go through the scoreboard counters.
-
-Q: Why do you run a regression at all?
-
-A: No single test covers everything, and the 100 percent coverage is merged over all 14 runs. I run all of them after every change so nothing goes backwards. It also checks the expected failures: the five defect tests must say known-fail, and the break-model run must fail.
-
 
 ## 22. Waveform: modes 0, 2 and 3 (t_smoke)
 *About 1:24, rushed 1:11*
@@ -584,12 +462,6 @@ Next, mode 2, with a count of 4 and then 3. This is the rate generator. OUT stay
 [point at the last bullet] And the scoreboard compared every one of these OUT edges with the model. 251 checks in this run, and no mismatch.
 
 So this is correct behaviour. Now let me show you one that isn't.
-
-**If asked**
-
-Q: How did you capture this?
-
-A: There's a plus DUMP switch in the top module that writes a VCD file, and a small script that runs one test with it on EDA Playground.
 
 
 ## 23. Waveform: defect D-001 in mode 0
@@ -610,12 +482,6 @@ The test is t_mode0_after_tc. The CPU sets counter 0 to mode 0 and loads a count
 [point at the log line] The scoreboard flags the read mismatch, and the test reports KNOWN-FAIL D-001 reproduced.
 
 *(skip if short)* In most systems this wouldn't matter much, because OUT is still correct. But any software that reads the counter after terminal count, for example to measure how long ago it fired, would get the wrong answer.
-
-**If asked**
-
-Q: Is this really a bug, or a choice?
-
-A: The datasheet says in plain words that the counter continues to decrement in mode 0. So the design doesn't match the spec. I logged it with the page number and the RTL line.
 
 
 ## 24. Coverage results
@@ -639,20 +505,6 @@ The course target was at least 90 percent. This project reaches 100 percent func
 
 The more interesting question is how I got from 95.9 to 100.
 
-**If asked**
-
-Q: Why isn't code coverage 100 percent?
-
-A: The rest is unreachable code. For example, default branches in case statements that already list every value. There are eight of these, waived with a reason each.
-
-Q: What does assertion coverage mean here?
-
-A: That each of the 16 assertions was actually exercised during the runs, not just written.
-
-Q: Isn't 100 percent functional coverage too good to be true?
-
-A: It means every bin in my plan was hit, not that the design is perfect. It started at 95.9, and closing it exposed two bugs in my own testbench. Code coverage is still 96 to 98 percent, with every gap explained. And since coverage is only as good as the plan, I also measured the testbench with bug injection.
-
 
 ## 25. Coverage closure: holes pointed at testbench bugs
 *About 1:32, rushed 1:18*
@@ -670,12 +522,6 @@ When I looked at the coverage holes, two of them weren't missing tests. They wer
 *(skip if short)* For example, W1 to W4 are default branches in case statements that already list every possible value. And W6 is bit 16 of the decrement result. A decrement can never set it.
 
 None of them affects behaviour, and the full list with reasons is in the results folder.
-
-**If asked**
-
-Q: How do you know a waiver is really unreachable?
-
-A: For each one I looked at the RTL and wrote down why no input can reach it. The full list with reasons is in coverage_closure.md in the results folder.
 
 
 ## 26. Findings: 5 RTL defects against the datasheet
@@ -701,24 +547,6 @@ Each row gives the datasheet rule with its page, what the design does instead, a
 
 *(skip if short)* Separately, I logged nine places where the datasheet is silent or unclear. Where there's no rule, the design can't be wrong, so I don't count those as defects. Each one has a written decision in my report.
 
-**If asked**
-
-Q: How did you find them?
-
-A: My model follows the datasheet, so they showed up as mismatches between the model and the RTL. For each one I went back to the datasheet text to decide who was wrong, wrote a small test with a passing control case, and logged the page and the RTL line.
-
-Q: Who decided how to handle the nine ambiguities?
-
-A: My advisor asked me to decide them myself. Each decision is written down in the report, in Appendix C.
-
-Q: Did you report these to the design's author?
-
-A: Not yet. It's the first item in my future work.
-
-Q: Which one is the most serious?
-
-A: Probably D-004. A legal trigger pulse is missed, so a one-shot just doesn't fire. A real system would lose an event.
-
 
 ## 27. Measuring the testbench: 10 injected bugs
 *About 1:56, rushed 1:31*
@@ -743,16 +571,6 @@ For each bug, I ran the smoke test, the directed test, and two random seeds. [po
 
 So coverage and bug injection support each other.
 
-**If asked**
-
-Q: Why only ten bugs?
-
-A: Each one needs a full run on EDA Playground, which has a time limit. Ten gives one per area of the plan. A larger tool-generated set is future work.
-
-Q: Why not mode 5?
-
-A: Its output logic has the same shape as mode 4, and mode 4 was mutated.
-
 
 ## 28. Limitations
 *About 1:17, rushed 1:00*
@@ -768,12 +586,6 @@ Before I wrap up, I want to be clear about the limits of this work.
 *(skip if short)* [point at the fourth bullet] Some assertions read internal RTL signals, so they depend on how the RTL is structured.
 
 *(skip if short)* And my decisions on the nine datasheet ambiguities are my own. They're all written down, so someone else can review them.
-
-**If asked**
-
-Q: How would you reduce the single-author risk?
-
-A: Have someone else review the model against the datasheet, or write a second model independently and compare the two.
 
 
 ## 29. Conclusion and future work
@@ -798,25 +610,3 @@ So, to come back to the three questions.
 That's the end of my presentation. I'd like to thank Professor Mahmoodi and Professor Jiang for their guidance on this project.
 
 Thank you very much for your time. I'm happy to take any questions.
-
-**If asked**
-
-Q: What was the hardest part?
-
-A: Getting the model and the design to agree on timing. The design is synchronous and the real chip isn't, so I had to work out from the datasheet which input timing is legal. That's where rules C1 to C7 came from.
-
-Q: What would you do differently?
-
-A: Write the bug-injection script earlier. It's a cheap way to test the testbench while you build it, not only at the end.
-
-Q: Why EDA Playground?
-
-A: I don't have a commercial simulator license, and EDA Playground gives free access to Synopsys VCS, with code and functional coverage.
-
-Q: Can I see the code?
-
-A: Yes. Everything is in my git repository, with a saved log for every result.
-
-Q: Did you use any AI tools?
-
-A: Yes, my advisor said that was fine. I used an AI assistant to help with code and writing. I ran every simulation myself, and every number in the slides comes from a VCS log I can show.

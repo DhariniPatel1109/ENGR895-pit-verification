@@ -17,6 +17,8 @@ import re
 from pathlib import Path
 
 WPM = 130
+# Questions and answers live in docs/qa (built by tools/make_qa.py), not in the script.
+INCLUDE_ASKED = False
 
 SLIDES = [
 # ---------------------------------------------------------------- 1
@@ -534,7 +536,7 @@ def build_notes():
         parts.append(f"SCRIPT  (about {_mmss(f / WPM)}, rushed {_mmss(c / WPM)}; "
                      f"clock at end of slide: {_mmss(cf)})")
         parts += _render_script(sl)
-        if sl["asked"].strip():
+        if INCLUDE_ASKED and sl["asked"].strip():
             parts += ["", "IF ASKED"] + _lines(sl["asked"])
         notes.append("\n".join(parts))
     return notes
@@ -562,7 +564,7 @@ def write_markdown(path):
         for ln in _lines(sl["script"]):
             md.append(f"*(skip if short)* {ln[1:].strip()}" if ln.startswith("~") else ln)
             md.append("")
-        if sl["asked"].strip():
+        if INCLUDE_ASKED and sl["asked"].strip():
             md += ["**If asked**", ""]
             for ln in _lines(sl["asked"]):
                 md += [ln, ""]
@@ -646,7 +648,7 @@ def write_docx(path):
             ("Plain text", "say it."),
             ("[gray brackets]", "a cue, such as where to point. Don't say it."),
             ("SKIP IF SHORT", "optional detail. Leave it out when you're behind time."),
-            ("If asked", "answers for questions. Not part of the timed talk.")):
+            ("Questions", "practice answers are in a separate file, docs/qa/KF8253_QA.docx.")):
         p = doc.add_paragraph()
         r = p.add_run(label + "  ")
         r.bold = True
@@ -692,7 +694,7 @@ def write_docx(path):
                 tag.bold, tag.font.size, tag.font.color.rgb = True, Pt(9), amber
                 ln = ln[1:].strip()
             spoken(p, ln)
-        if sl["asked"].strip():
+        if INCLUDE_ASKED and sl["asked"].strip():
             doc.add_paragraph("If asked", style="Heading 2")
             for ln in _lines(sl["asked"]):
                 p = doc.add_paragraph()
