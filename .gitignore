@@ -1,3 +1,5 @@
 creds.txt
 eda_bundle/
 __pycache__/
+# Office lock files
+~$*
