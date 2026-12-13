@@ -46,17 +46,14 @@ docs/
   defect_log.md          RTL defects (D-xxx) and datasheet ambiguities (A-xxx)
   bug_injection.md       fault-injection study
   intel_8253_datasheet.pdf, datasheet_SOURCE.txt
-  report/                final report (PDF, Word, Markdown source, figures)
-  presentation/          defense slides and speaker script
-  qa/                    questions and answers about the project
+  report/                final report (PDF, Markdown source, figures)
 results/        VCS and Verilator logs, coverage closure notes
 eda/design.sv   the four DUT files joined, ready to paste into EDA Playground
 run.bash        regression script (compile once, 14 runs, merged coverage)
 run_mutants.bash  fault-injection script
 run_wave.bash   waveform dump for EPWave
 files.txt       exact compile order and EDA Playground layout
-tools/          scripts that build the EDA bundle, report, slides, script and Q&A
-PLAN.md         the original project plan and milestones
+tools/          scripts that build the EDA Playground bundle and the report
 ```
 
 ## The design under test
@@ -164,7 +161,6 @@ Intel part. The 8253 has no prescaler or interrupt controller, so neither is cov
 - Final report: [`docs/report/KF8253_Final_Report.pdf`](docs/report/KF8253_Final_Report.pdf)
 - Verification plan: [`docs/verification_plan.md`](docs/verification_plan.md)
 - Coverage closure and waivers: [`results/coverage/coverage_closure.md`](results/coverage/coverage_closure.md)
-- Defense slides: [`docs/presentation/KF8253_defense.pptx`](docs/presentation/KF8253_defense.pptx)
 
 ## Credits and license
 
